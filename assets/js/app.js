@@ -259,13 +259,24 @@
     $('#pNext').onclick = () => { ctrl.pause(); playBtn.textContent = '▶'; ctrl.next(); };
     $('#pPrev').onclick = () => { ctrl.pause(); playBtn.textContent = '▶'; ctrl.prev(); };
     dots.onclick = e => { const d = e.target.closest('i'); if (d) { ctrl.pause(); playBtn.textContent = '▶'; ctrl.go(+d.dataset.k); } };
-    steps.forEach(s => s.addEventListener('click', () => { ctrl.pause(); playBtn.textContent = '▶'; ctrl.go(+s.dataset.k); $('#s-how').scrollIntoView({ behavior: 'smooth' }); }));
+    steps.forEach(s => s.addEventListener('click', () => { ctrl.pause(); playBtn.textContent = '▶'; ctrl.go(+s.dataset.k); jumpTo($('#s-how')); }));
     const lb = $('#learnBtn');
     lb.onclick = () => { if (markLearned(p.id)) { lb.textContent = '✓ Learned'; lb.classList.remove('primary'); lb.classList.add('is-done'); confettiBurst(lb); } };
     $$('[data-learn]').forEach(a => a.addEventListener('click', () => markLearned(a.dataset.learn, true)));
     wireSecNav();
   }
   function confettiBurst() { confetti(40); }
+
+  /* Scroll so a section's heading sits just below the sticky top bar + section bar. */
+  function jumpTo(el, smooth = true) {
+    if (!el) return;
+    const nav = $('#secnav'), bar = document.querySelector('.topbar');
+    let offset = (bar ? bar.offsetHeight : 64) + 16;
+    if (nav) offset = parseFloat(getComputedStyle(nav).top) + nav.offsetHeight + 18;
+    const h = document.documentElement; const y = el.getBoundingClientRect().top + scrollY - offset;
+    if (!smooth) { h.style.scrollBehavior = 'auto'; scrollTo(0, y); h.style.scrollBehavior = ''; }
+    else scrollTo({ top: y, behavior: 'smooth' });
+  }
 
   /* ---- "on this page" navigation: numbered stepper (desktop) / jump menu (mobile) ---- */
   function secNav(base, items) {
@@ -288,18 +299,20 @@
       if (e.target.closest('.sn-toggle')) { const o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(o)); return; }
       const a = e.target.closest('a[data-s]'); if (!a) return;
       e.preventDefault(); close();
-      $('#s-' + a.dataset.s).scrollIntoView({ behavior: 'smooth' });
+      forced = steps.findIndex(x => x.dataset.s === a.dataset.s); forcedUntil = Date.now() + 1400; last = -1; update();
+      jumpTo($('#s-' + a.dataset.s));
     });
     const outside = e => { if (!nav.contains(e.target)) close(); };
     const onKey = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('click', outside); document.addEventListener('keydown', onKey);
-    let raf = 0, last = -1;
+    let raf = 0, last = -1, forced = -1, forcedUntil = 0;
     const update = () => {
       raf = 0;
       const y = innerHeight * 0.35, n = secs.length;
       let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < y) k = i; });
       const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
       if (atEnd) k = n - 1;
+      if (forced >= 0 && Date.now() < forcedUntil) k = forced; else forced = -1;
       const r = secs[k].getBoundingClientRect(), next = secs[k + 1] ? secs[k + 1].getBoundingClientRect().top : r.bottom;
       const frac = atEnd ? 1 : Math.min(1, Math.max(0, (y - r.top) / Math.max(1, next - r.top)));
       nav.style.setProperty('--p', n > 1 ? Math.min(1, (k + frac) / (n - 1)) : 1);
@@ -534,7 +547,7 @@
     document.title = title ? title + ' — Multi-Agent System Patterns' : 'Multi-Agent System Patterns — The Beginner\'s Field Guide';
     setActiveNav(active, parts[0] === 'p' ? parts[1] : null);
     after(); reveals();
-    if (sParam && $('#s-' + sParam)) setTimeout(() => $('#s-' + sParam).scrollIntoView(), 60);
+    if (sParam && $('#s-' + sParam)) setTimeout(() => jumpTo($('#s-' + sParam), false), 60);
     else { const h = document.documentElement; h.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); h.style.scrollBehavior = ''; }
   }
   if (!PATTERNS.length) console.warn('No pattern data loaded.');

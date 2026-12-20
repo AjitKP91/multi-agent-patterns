@@ -589,3 +589,41 @@ footer.foot a { color: var(--muted); }
 .filter.on, [data-theme='light'] .filter.on { background: var(--c, #9b85ff); color: #0b0d18; }
 [data-theme='light'] .filter.on { background: var(--c-ink); color: #fff; }
 [data-theme='light'] .player button.play { background: var(--fam-ink); color: #fff; }
+
+/* =========================================================
+   Type scale — one size per role, used everywhere
+   ========================================================= */
+:root {
+  --t-h2: 28px;      /* section titles */
+  --t-h3: 20px;      /* card titles */
+  --t-h4: 17px;      /* small card titles */
+  --t-lead: 19px;    /* summaries, analogies, intros */
+  --t-body: 16.5px;  /* everything you actually read */
+  --t-small: 14.5px; /* supporting text */
+  --t-meta: 12.5px;  /* chips, labels, timestamps */
+}
+/* headings */
+.block-title h2, .chapter-sec h2 { font-size: var(--t-h2); }
+.block-title small { font-size: var(--t-small); margin-top: 4px; }
+.example .scenario h3, .learned h3, .wizard h3, .proto-card .mech, .pn b { font-size: var(--t-h3); }
+.pro-card h4, .con-card h4, .fam-card h4, .mini-card b, .proto h4, .fail b, .seen b { font-size: var(--t-h4); }
+/* lead text */
+.p-hero .summary, .analogy, .chapter-head p { font-size: var(--t-lead); }
+/* body text: every paragraph a reader reads is the same size */
+.step p, .pro-card li, .con-card li, .pitfall > div, .tl p, .example .scenario p, .card p, .proto-card p, .eval-card p,
+.chapter-sec p, .callout, .rule div, .rung p, .big-list li, .check-list li, .matrix, .desk li, .proto p,
+.fail p, .mini-card p, .glossary-cards p, .gloss-table p, .ref-list a, .level p, .fam-card p, .seen p, .learned p { font-size: var(--t-body); }
+/* supporting text */
+.p-hero .aka, .player .cap, .refs a, .crumbs, .muted.note, .ctx-style, .fail em, .stat span, .seen .go, .wiz-result a small { font-size: var(--t-small); }
+.seen p, .fam-card p, .mini-card p, .desk li, .level p, .glossary-cards p, .gloss-table p, .fail p, .proto p, .rung p { font-size: var(--t-small); line-height: 1.6; }
+/* meta labels */
+.chip, .tl time, .pitfall b, .ty, .legend, .seen .go, .sn-txt, .kicker, .section-head .kicker, .chapter-head .kicker,
+.analogy b, .proto-tag, .stat small, footer.foot, .pn small, .desk header, .side-title, .matrix th { font-size: var(--t-meta); }
+.pitfall b, .analogy b { letter-spacing: .1em; }
+.code { font-size: 13.5px; }
+/* comfortable reading measure */
+.step p, .pitfall > div, .card p { line-height: 1.65; }
+@media (max-width: 900px) {
+  :root { --t-h2: 23px; --t-h3: 18.5px; --t-lead: 17.5px; --t-body: 16px; --t-small: 14.5px; }
+}
+.seen .ty { font-size: 11.5px; }
