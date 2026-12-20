@@ -532,3 +532,6 @@ footer.foot a { color: var(--muted); }
   .search-trigger { padding: 8px 10px; }
 }
 @media (max-width: 900px) { .p-hero .badges { padding-right: 64px; } }
+.brand-text { white-space: nowrap; }
+@media (max-width: 480px) { .brand-text { font-size: 14.5px; letter-spacing: -.03em; } }
+@media (max-width: 370px) { .brand-mark { display: none; } }

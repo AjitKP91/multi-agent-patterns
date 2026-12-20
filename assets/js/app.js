@@ -484,7 +484,7 @@
     const [path, query] = raw.split('?');
     const sParam = new URLSearchParams(query || '').get('s');
     const parts = path.split('/').filter(Boolean);
-    let html, after = () => {}, title = 'Agent Patterns', active = '/' + (parts[0] || '');
+    let html, after = () => {}, title = '', active = '/' + (parts[0] || '');
     if (!parts.length) { html = pageHome(); after = () => { heroCanvas(); counters(); typed(); }; }
     else if (parts[0] === 'patterns') { const fam = +parts[1] || 0; html = pagePatterns(fam); after = () => wirePatterns(fam); title = 'All patterns'; }
     else if (parts[0] === 'p' && byId[parts[1]]) { const p = byId[parts[1]]; html = pagePattern(p); after = () => wirePattern(p); title = `#${p.n} ${p.name}`; }
@@ -492,7 +492,7 @@
     else if (parts[0] === 'glossary') { html = pageGlossary(); title = 'Glossary'; }
     else { html = `<div class="page"><div class="chapter-head"><span class="kicker">404</span><h1>This agent got lost.</h1><p>That page doesn't exist. <a href="#/">Go home</a> or <a href="#/patterns">browse the patterns</a>.</p></div></div>`; }
     app.innerHTML = html;
-    document.title = title + ' — Multi-Agent System Patterns';
+    document.title = title ? title + ' — Multi-Agent System Patterns' : 'Multi-Agent System Patterns — The Beginner\'s Field Guide';
     setActiveNav(active, parts[0] === 'p' ? parts[1] : null);
     after(); reveals();
     if (sParam && $('#s-' + sParam)) setTimeout(() => $('#s-' + sParam).scrollIntoView(), 60);
