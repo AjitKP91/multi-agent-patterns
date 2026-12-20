@@ -189,7 +189,7 @@
     const prev = PATTERNS[i - 1], next = PATTERNS[i + 1];
     const done = store.get().has(p.id);
     const ev = p.evaluation || { how: '', methods: [], refs: [] };
-    const sections = [['how', 'How it works'], ['example', 'Example'], ['context', 'Context sharing'], ['when', 'When to use'], ['watch', 'Watch out'], ['talk', 'Protocol & evaluation'], ['seen', 'Used in'], ['next', 'Next']];
+    const sections = [['how', 'How it works', 'How it works — animated diagram'], ['example', 'Example', 'A concrete example'], ['context', 'Context', 'How context is shared'], ['when', 'When to use', 'When to use it — and when not to'], ['watch', 'Watch out', 'What to watch out for'], ['talk', 'Protocol & eval', 'How agents talk & how it\'s evaluated'], ['seen', 'Real world', 'Where it is used in the real world'], ['next', 'Recap', 'Mark as learned & next pattern']];
     return `<div class="page" style="--fam:${f.color}">
       <div class="crumbs"><a href="#/patterns">Patterns</a>›<a href="#/patterns/${f.n}">${esc(f.name)}</a>›<span>#${p.n}</span></div>
       <header class="p-hero reveal in"><span class="big-emo">${p.emoji}</span>
@@ -198,7 +198,7 @@
         ${p.aka.length ? `<div class="aka">Also known as: ${p.aka.map(esc).join(' · ')}</div>` : ''}
         <p class="summary">${esc(p.summary)}</p></header>
       <div class="analogy reveal"><span class="q">💡</span><div><b>In everyday terms</b>${esc(p.analogy)}</div></div>
-      <nav class="toc-pills" id="tocPills">${sections.map(s => `<a href="#/p/${p.id}?s=${s[0]}" data-s="${s[0]}">${s[1]}</a>`).join('')}</nav>
+      ${secNav(`#/p/${p.id}`, sections)}
 
       <section class="block" id="s-how"><div class="block-title reveal"><span class="ico">🎬</span><h2>How it works<small>Press play, or click any step to jump to it</small></h2></div>
         <div class="diagram-card reveal"><div class="swipe-hint">↔ Swipe the diagram sideways to see all of it</div><div id="dg"></div>
@@ -263,24 +263,63 @@
     const lb = $('#learnBtn');
     lb.onclick = () => { if (markLearned(p.id)) { lb.textContent = '✓ Learned'; lb.classList.remove('primary'); lb.classList.add('is-done'); confettiBurst(lb); } };
     $$('[data-learn]').forEach(a => a.addEventListener('click', () => markLearned(a.dataset.learn, true)));
-    // toc pills: smooth scroll and scroll-spy
-    $('#tocPills').addEventListener('click', e => {
-      const a = e.target.closest('a'); if (!a) return; e.preventDefault();
-      const t = $('#s-' + a.dataset.s); if (t) t.scrollIntoView({ behavior: 'smooth' });
-    });
-    const spy = new IntersectionObserver(es => es.forEach(en => {
-      if (en.isIntersecting) { const id = en.target.id.slice(2); $$('#tocPills a').forEach(a => a.classList.toggle('active', a.dataset.s === id)); }
-    }), { rootMargin: '-40% 0px -55% 0px' });
-    $$('section[id^="s-"]').forEach(s => spy.observe(s));
-    cleanup.push(() => spy.disconnect());
+    wireSecNav();
   }
   function confettiBurst() { confetti(40); }
 
+  /* ---- "on this page" navigation: numbered stepper (desktop) / jump menu (mobile) ---- */
+  function secNav(base, items) {
+    const n = items.length;
+    return `<nav class="secnav" id="secnav" style="--n:${n}" aria-label="Sections on this page">
+      <div class="sn-steps">${items.map((s, i) => `<a class="sn-step" href="${base}?s=${s[0]}" data-s="${s[0]}" data-full="${esc(s[2])}" title="${esc(s[2])}"><span class="sn-dot">${i + 1}</span><span class="sn-txt">${esc(s[1])}</span></a>`).join('')}<div class="sn-line"><i class="sn-fill"></i></div></div>
+      <button class="sn-toggle" type="button" aria-expanded="false" aria-label="Jump to a section"><span class="sn-count">1/${n}</span><span class="sn-cur">${esc(items[0][2])}</span><span class="sn-caret">▾</span></button>
+      <div class="sn-bar"><i class="sn-fill"></i></div>
+      <div class="sn-menu"><div class="sn-menu-title">Jump to section</div>${items.map((s, i) => `<a href="${base}?s=${s[0]}" data-s="${s[0]}"><span class="sn-dot">${i + 1}</span><span>${esc(s[2])}</span></a>`).join('')}</div>
+    </nav>`;
+  }
+  function wireSecNav() {
+    const nav = $('#secnav'); if (!nav) return;
+    const steps = $$('.sn-step', nav), menuLinks = $$('.sn-menu a', nav);
+    const secs = steps.map(a => $('#s-' + a.dataset.s));
+    if (secs.some(x => !x)) return;
+    const toggle = $('.sn-toggle', nav);
+    const close = () => { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); };
+    nav.addEventListener('click', e => {
+      if (e.target.closest('.sn-toggle')) { const o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', String(o)); return; }
+      const a = e.target.closest('a[data-s]'); if (!a) return;
+      e.preventDefault(); close();
+      $('#s-' + a.dataset.s).scrollIntoView({ behavior: 'smooth' });
+    });
+    const outside = e => { if (!nav.contains(e.target)) close(); };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    document.addEventListener('click', outside); document.addEventListener('keydown', onKey);
+    let raf = 0, last = -1;
+    const update = () => {
+      raf = 0;
+      const y = innerHeight * 0.35, n = secs.length;
+      let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < y) k = i; });
+      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      if (atEnd) k = n - 1;
+      const r = secs[k].getBoundingClientRect(), next = secs[k + 1] ? secs[k + 1].getBoundingClientRect().top : r.bottom;
+      const frac = atEnd ? 1 : Math.min(1, Math.max(0, (y - r.top) / Math.max(1, next - r.top)));
+      nav.style.setProperty('--p', n > 1 ? Math.min(1, (k + frac) / (n - 1)) : 1);
+      if (k === last) return; last = k;
+      steps.forEach((a, i) => { a.classList.toggle('active', i === k); a.classList.toggle('done', i < k); if (i === k) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      menuLinks.forEach((a, i) => a.classList.toggle('active', i === k));
+      $('.sn-count', nav).textContent = `${k + 1}/${n}`;
+      $('.sn-cur', nav).textContent = steps[k].dataset.full;
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+    update();
+    cleanup.push(() => { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); document.removeEventListener('click', outside); document.removeEventListener('keydown', onKey); cancelAnimationFrame(raf); });
+  }
+
   function pageChapter(key) {
     const c = window.AP_CHAPTERS[key];
-    const toc = c.sections.map(s => `<a href="#/${key}?s=${s.id}" data-s="${s.id}">${esc(s.title.replace(/^\d+\.\s*/, ''))}</a>`).join('');
+    const toc = secNav(`#/${key}`, c.sections.map(s => [s.id, s.nav || s.title, s.title.replace(/^\d+\.\s*/, '')]));
     return `<div class="page"><div class="chapter-head reveal in"><span class="kicker">${esc(c.kicker)}</span><h1>${esc(c.title)}</h1><p>${esc(c.lead)}</p></div>
-      <nav class="toc-pills" id="tocPills">${toc}</nav>
+      ${toc}
       ${c.sections.map(s => `<section class="chapter-sec reveal" id="s-${s.id}"><h2>${esc(s.title)}</h2>${s.html}</section>`).join('')}
       ${chapterNext(key)}</div>${footer()}`;
   }
@@ -302,7 +341,7 @@
       btn.onclick = () => { btn.textContent = ctrl.toggle() ? '❚❚' : '▶'; };
       $('.dots', slot).onclick = e => { const x = e.target.closest('i'); if (x) { ctrl.pause(); btn.textContent = '▶'; ctrl.go(+x.dataset.k); } };
     });
-    $('#tocPills').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const t = $('#s-' + a.dataset.s); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+    wireSecNav();
     if ($('#wizard')) wizard();
     if ($('#protocolTable')) protocolTable();
   }

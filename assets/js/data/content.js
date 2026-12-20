@@ -69,16 +69,16 @@ window.AP_CHAPTERS = {
     kicker: 'Level 0 · Foundations',
     lead: 'Before 36 patterns, five ideas. Read this page once and everything after it will feel familiar.',
     sections: [
-      { id: 'agent', title: '1. First, what is an AI agent?', html: `
+      { id: 'agent', nav: 'AI agent', title: '1. First, what is an AI agent?', html: `
         <p>A normal chatbot answers once and stops. An <b>AI agent</b> is a large language model (LLM) running in a <b>loop</b>: it thinks about a goal, uses a <b>tool</b> (search the web, run code, read a file, call an API), looks at what happened, and decides what to do next — again and again until the job is done.</p>
         <div class="callout tip"><b>Analogy:</b> a chatbot is a librarian who answers a question from memory. An agent is a librarian who walks to the shelves, opens books, phones a colleague and comes back with a checked answer.</div>
         <div class="diagram-slot" data-diagram="agentLoop" data-steps="You hand the agent a goal.|The model thinks and picks a tool to use.|The tool runs and returns a result.|The agent reads the result and decides the next step — the loop repeats.|When it is satisfied, it returns the final answer."></div>` },
-      { id: 'mas', title: '2. So what is a multi-agent system?', html: `
+      { id: 'mas', nav: 'Multi-agent system', title: '2. So what is a multi-agent system?', html: `
         <p>A <b>multi-agent system (MAS)</b> is a group of agents that work together on one goal. Each agent has its <b>own instructions, its own tools and — crucially — its own context window</b> (the “desk” of text it can see at once). They pass work, messages or notes between each other.</p>
         <div class="callout"><b>Analogy:</b> a restaurant kitchen. One person <i>can</i> cook a whole dinner, but a kitchen brigade — a head chef, a grill cook, a pastry chef, a dishwasher — serves 200 guests in parallel, and each cook only needs to know their own station.</div>
         <div class="diagram-slot" data-diagram="singleVsMulti" data-steps="One generalist agent has to read everything itself — its desk overflows and quality drops.|In a multi-agent system, a coordinator splits the goal and hands a focused job to a researcher.|The researcher passes on short notes — not everything it read.|A writer turns the notes into a draft.|A separate reviewer, with a fresh desk, checks the draft before it goes back."></div>
         <p>A <b>multi-agent application</b> is simply a product built this way — a coding assistant that spawns helpers, a customer-support desk with specialist agents, a research tool that reads 50 sources in parallel.</p>` },
-      { id: 'why', title: '3. Why not just use one agent?', html: `
+      { id: 'why', nav: 'Why more agents?', title: '3. Why not just use one agent?', html: `
         <p>Every major AI lab gives the same advice: <b>start with one good agent and good tools.</b> Add more agents only when you hit one of four real ceilings:</p>
         <div class="grid4">
           <div class="mini-card"><span>📚</span><b>Context overflow</b><p>One agent has to read so much that its desk gets cluttered and its reasoning gets worse (“context rot”).</p></div>
@@ -86,7 +86,7 @@ window.AP_CHAPTERS = {
           <div class="mini-card"><span>🔍</span><b>Honest checking</b><p>The author of a piece of work is biased toward it. A reviewer with a fresh desk catches far more mistakes.</p></div>
           <div class="mini-card"><span>🔐</span><b>Safety & specialisation</b><p>Different steps need different permissions or models — reading untrusted email vs. issuing refunds.</p></div>
         </div>` },
-      { id: 'blocks', title: '4. The building blocks you will see everywhere', html: `
+      { id: 'blocks', nav: 'Building blocks', title: '4. The building blocks you will see everywhere', html: `
         <div class="glossary-cards">
           <div><b>🤖 Agent</b><p>An LLM in a loop with instructions and tools.</p></div>
           <div><b>🛠️ Tool</b><p>Something an agent can call: search, code runner, database, API — or even another agent.</p></div>
@@ -98,7 +98,7 @@ window.AP_CHAPTERS = {
           <div><b>⚖️ Evaluator</b><p>A test, a rule or a judge model that decides whether the output is actually good.</p></div>
         </div>
         <div class="callout"><b>Workflow or multi-agent system?</b> A system is <i>multi-agent</i> when two or more agents, each with its own instructions and context, decide things and work together. A fixed chain of LLM calls, a model cascade or an approval step is a <i>workflow pattern</i> — it can wrap even a single agent. This guide covers both, because real multi-agent systems are built out of workflow patterns.</div>` },
-      { id: 'questions', title: '5. The four questions every pattern answers', html: `
+      { id: 'questions', nav: '4 key questions', title: '5. The four questions every pattern answers', html: `
         <p>Every one of the 36 patterns is just a different answer to four questions. Each pattern page is organised around them:</p>
         <ol class="big-list">
           <li><b>Control — who decides what happens next?</b> Your code, a boss agent, the agents themselves, or a human?</li>
@@ -106,7 +106,7 @@ window.AP_CHAPTERS = {
           <li><b>Communication — how do they talk?</b> Direct calls, a chat room, a shared board, events, a protocol?</li>
           <li><b>Evaluation — how do we know it worked?</b> Tests, judges, votes, benchmarks, humans?</li>
         </ol>` },
-      { id: 'proscons', title: '6. The honest trade-off', html: `
+      { id: 'proscons', nav: 'Trade-offs', title: '6. The honest trade-off', html: `
         <div class="two-col">
           <div class="pro-card"><h4>✅ What you gain</h4><ul>
             <li><b>Parallel speed</b> — independent work finishes at the same time.</li>
@@ -132,7 +132,7 @@ window.AP_CHAPTERS = {
     kicker: 'After the 36 patterns',
     lead: 'The rules experienced builders keep coming back to — and an interactive guide to pick a pattern.',
     sections: [
-      { id: 'golden', title: 'The 10 golden rules', html: `
+      { id: 'golden', nav: 'Golden rules', title: 'The 10 golden rules', html: `
         <div class="rules">
           <div class="rule"><span>1</span><div><b>Start with one agent.</b> One well-prompted agent with good tools beats a badly coordinated team almost every time.</div></div>
           <div class="rule"><span>2</span><div><b>Split for a reason.</b> Only add agents for context overflow, parallel speed, independent checking, or security boundaries.</div></div>
@@ -145,7 +145,7 @@ window.AP_CHAPTERS = {
           <div class="rule"><span>9</span><div><b>Put humans where mistakes are expensive</b> — and make escalation easy, not shameful.</div></div>
           <div class="rule"><span>10</span><div><b>Measure, don't guess.</b> Compare against a single-agent baseline at the same budget. Track cost, latency and quality together.</div></div>
         </div>` },
-      { id: 'when', title: 'When to go multi-agent — and when not to', html: `
+      { id: 'when', nav: 'When to use', title: 'When to go multi-agent — and when not to', html: `
         <div class="two-col">
           <div class="pro-card"><h4>👍 Go multi-agent when…</h4><ul>
             <li>The task is <b>broad and parallel</b>: many sources, many modules, many angles.</li>
@@ -160,8 +160,8 @@ window.AP_CHAPTERS = {
             <li>You <b>can't yet measure</b> whether it works — build the evaluation first.</li>
             <li>Latency or cost budgets are <b>tight</b>.</li></ul></div>
         </div>` },
-      { id: 'wizard', title: 'Interactive: which pattern fits my problem?', html: `<div id="wizard"></div>` },
-      { id: 'matrix', title: 'Quick comparison of the core patterns', html: `
+      { id: 'wizard', nav: 'Pick a pattern', title: 'Interactive: which pattern fits my problem?', html: `<div id="wizard"></div>` },
+      { id: 'matrix', nav: 'Compare', title: 'Quick comparison of the core patterns', html: `
         <div class="table-wrap"><table class="matrix">
           <thead><tr><th>Pattern</th><th>Who's in control</th><th>Speed</th><th>Token cost</th><th>Best for</th><th>Biggest risk</th></tr></thead>
           <tbody>
@@ -184,7 +184,7 @@ window.AP_CHAPTERS = {
     kicker: 'Cross-cutting',
     lead: 'Every pattern needs a way for agents to pass work, messages and context. Here is the whole map — from a simple function call to open standards.',
     sections: [
-      { id: 'ladder', title: 'The six ways agents communicate (simplest first)', html: `
+      { id: 'ladder', nav: '6 ways to talk', title: 'The six ways agents communicate (simplest first)', html: `
         <div class="ladder">
           <div class="rung"><span>1</span><div><b>Direct function / tool calls</b><p>One agent calls another like a function and waits for the answer (“agents-as-tools”). Simple, synchronous, easy to trace. Used by orchestrators and pipelines.</p></div></div>
           <div class="rung"><span>2</span><div><b>Shared state object</b><p>A single JSON/dict “state” passed along a graph; each agent reads it and writes its part. LangGraph's core idea.</p></div></div>
@@ -193,7 +193,7 @@ window.AP_CHAPTERS = {
           <div class="rung"><span>5</span><div><b>Shared store or environment</b><p>Coordination through something everybody can read and write — a blackboard, a database, a Git repo, files. No direct talk needed (stigmergy).</p></div></div>
           <div class="rung"><span>6</span><div><b>Open standard protocols</b><p>Standards that let agents and tools from different vendors interoperate: MCP, A2A, ACP and AG-UI — below.</p></div></div>
         </div>` },
-      { id: 'standards', title: 'The open standards, explained simply', html: `
+      { id: 'standards', nav: 'Open standards', title: 'The open standards, explained simply', html: `
         <div class="proto-grid">
           <div class="proto"><div class="proto-tag">Agent ↔ Tools</div><h4>MCP — Model Context Protocol</h4><p>Introduced by Anthropic (Nov 2024), now governed by the Linux Foundation's Agentic AI Foundation. A universal “USB-C port” that connects <b>one agent to its tools and data</b> (files, databases, APIs) through MCP servers. Vertical: agent → tools.</p><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">modelcontextprotocol.io ↗</a></div>
           <div class="proto"><div class="proto-tag">Agent ↔ Agent</div><h4>A2A — Agent2Agent Protocol</h4><p>Introduced by Google (Apr 2025), donated to the Linux Foundation. Lets <b>independent agents, built by different teams or companies, find each other</b> (via “Agent Cards”), hand over tasks and stream progress over HTTP, JSON-RPC and SSE. Horizontal: agent → agent. IBM's earlier “Agent Communication Protocol” merged into A2A in 2025.</p><a href="https://a2a-protocol.org" target="_blank" rel="noopener">a2a-protocol.org ↗</a></div>
@@ -201,7 +201,7 @@ window.AP_CHAPTERS = {
           <div class="proto"><div class="proto-tag">Agent ↔ User interface</div><h4>AG-UI — Agent-User Interaction</h4><p>From CopilotKit (2025). An event protocol for streaming an agent's progress, tool calls and state into a front-end app — so humans can watch and steer.</p><a href="https://docs.ag-ui.com" target="_blank" rel="noopener">docs.ag-ui.com ↗</a></div>
         </div>
         <div class="callout">They don't compete — they connect different things. A real system often uses several: <b>MCP</b> for tools, <b>A2A</b> to call a partner's agent, <b>ACP</b> inside the harness, <b>AG-UI</b> to show it to the user. Classic multi-agent research had its own standards too — <b>KQML</b> and <b>FIPA-ACL</b> (1990s) defined “performatives” like <i>request</i>, <i>inform</i> and <i>propose</i> that still inspire today's designs.</div>` },
-      { id: 'per-pattern', title: 'What each of the 36 patterns uses', html: `<div id="protocolTable"></div>` },
+      { id: 'per-pattern', nav: 'Per pattern', title: 'What each of the 36 patterns uses', html: `<div id="protocolTable"></div>` },
     ],
   },
 
@@ -210,7 +210,7 @@ window.AP_CHAPTERS = {
     kicker: 'Learn from others\' mistakes',
     lead: 'Multi-agent systems fail in ways single agents don\'t. Research has now measured exactly how — and the fixes are surprisingly practical.',
     sections: [
-      { id: 'research', title: 'What the research measured', html: `
+      { id: 'research', nav: 'Research', title: 'What the research measured', html: `
         <div class="stat-cards">
           <div class="stat"><b>41–86.7%</b><span>failure rates across 7 popular open-source multi-agent frameworks</span><small>MAST, Cemri et al. 2025 · <a href="https://arxiv.org/abs/2503.13657" target="_blank" rel="noopener">arXiv ↗</a></small></div>
           <div class="stat"><b>14</b><span>distinct failure modes, in 3 root-cause groups</span><small>MAST taxonomy</small></div>
@@ -224,7 +224,7 @@ window.AP_CHAPTERS = {
           <div class="bar-row"><span>Task verification failures</span><div class="bar"><i style="--v:24%"></i></div><em>~24%</em></div>
         </div>
         <p class="muted">Design issues: repeating finished steps, unclear stop conditions, agents ignoring their role. Misalignment: derailing, not asking for clarification, ignoring a peer's message, saying one thing and doing another. Verification: declaring “done!” without checking.</p>` },
-      { id: 'gallery', title: 'The failure gallery', html: `
+      { id: 'gallery', nav: 'Failure gallery', title: 'The failure gallery', html: `
         <div class="fail-grid">
           <div class="fail"><span>🔁</span><b>Infinite loops & ping-pong</b><p>Two agents hand work back and forth, or a critic is never satisfied.</p><em>Fix: max turns, budgets, clear exit criteria.</em></div>
           <div class="fail"><span>🍲</span><b>Context soup</b><p>Raw 50,000-token tool outputs get passed along until every desk is cluttered.</p><em>Fix: summaries, typed notes, context isolation.</em></div>
@@ -236,7 +236,7 @@ window.AP_CHAPTERS = {
           <div class="fail"><span>🧩</span><b>Semantic merge conflicts</b><p>Two agents' changes merge cleanly but break each other. In one Agensh run the PHP score climbed to ~29% then fell to 12% by the end.</p><em>Fix: CI gates on main, testers.</em></div>
           <div class="fail"><span>👻</span><b>Duplicate work</b><p>Several agents silently build the same thing.</p><em>Fix: claims on a shared board, direct messages.</em></div>
         </div>` },
-      { id: 'anti', title: '7 beginner anti-patterns', html: `
+      { id: 'anti', nav: 'Anti-patterns', title: '7 beginner anti-patterns', html: `
         <div class="table-wrap"><table class="matrix">
           <thead><tr><th>Anti-pattern</th><th>What goes wrong</th><th>Fix with</th></tr></thead>
           <tbody>
@@ -248,7 +248,7 @@ window.AP_CHAPTERS = {
             <tr><td><b>Blind trust in untrusted data</b></td><td>One agent reads web pages <i>and</i> can send email.</td><td><a href="#/p/dual-llm">Dual LLM</a>, <a href="#/p/plan-and-execute">Plan-then-Execute</a>, <a href="#/p/approval-gate">Approval Gate</a></td></tr>
             <tr><td><b>Unchecked concurrent writes</b></td><td>Ten agents edit the same files with no versioning.</td><td><a href="#/p/isolated-worktrees">Worktrees</a> + <a href="#/p/guardrail-gate">CI gate</a>, <a href="#/p/saga-rollback">Saga</a></td></tr>
           </tbody></table></div>` },
-      { id: 'evaluate', title: 'How multi-agent systems are evaluated overall', html: `
+      { id: 'evaluate', nav: 'Evaluation', title: 'How multi-agent systems are evaluated overall', html: `
         <p>Every pattern page has its own short “How it's evaluated” box. Across all of them, the same ideas recur:</p>
         <ul class="check-list">
           <li><b>Compare against a single-agent baseline at the same budget</b> (tokens, money or agent-hours) — otherwise you are only measuring “more compute”.</li>
