@@ -21,10 +21,10 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { id: 'q',  x: 105, y: 210, label: 'Same question', sub: 'ticket #4471', kind: 'user' },
       { id: 'a1', x: 360, y: 80,  label: 'Voter A', sub: 'model A', kind: 'agent' },
       { id: 'a2', x: 360, y: 210, label: 'Voter B', sub: 'model B', kind: 'agent' },
-      { id: 'a3', x: 360, y: 340, label: 'Voter C', sub: 'model C · other prompt', kind: 'agent' },
+      { id: 'a3', x: 360, y: 340, w: 170, label: 'Voter C', sub: 'model C · other prompt', kind: 'agent' },
       { id: 't',  x: 620, y: 210, label: 'Tally', sub: 'majority · quorum 2/3', kind: 'judge', icon: '🗳️' },
       { id: 'ok', x: 620, y: 80,  label: 'Decision', sub: 'auto-applied', kind: 'doc' },
-      { id: 'h',  x: 620, y: 340, label: 'Human moderator', sub: 'only if no quorum', kind: 'human' },
+      { id: 'h',  x: 620, y: 340, w: 180, label: 'Human moderator', sub: 'only if no quorum', kind: 'human' },
     ],
     edges: [
       { from: 'q', to: 'a1', label: 'same prompt', step: 1, bend: -20 },
@@ -338,15 +338,15 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
   summary: 'Several agents attack the same job independently, each from its own angle. A separate judge then picks the best result or merges them — under strict rules (for example “you may only remove or keep, never invent”) so the judge cannot sneak in unchecked work.',
 
   diagram: {
-    w: 840, h: 420,
+    w: 880, h: 420,
     zones: [{ x: 255, y: 30, w: 170, h: 360, label: 'Isolated containers' }],
     nodes: [
       { id: 'spec', x: 105, y: 210, label: 'Spec', sub: 'no source code!', kind: 'user' },
       { id: 'r1',   x: 340, y: 80,  label: 'Racer 1', sub: 'angle: options', kind: 'agent' },
       { id: 'r2',   x: 340, y: 210, label: 'Racer 2', sub: 'angle: edge inputs', kind: 'agent' },
       { id: 'r3',   x: 340, y: 340, label: 'Racer 3', sub: 'angle: output format', kind: 'agent' },
-      { id: 'j',    x: 580, y: 210, label: 'Prune-only judge', sub: 'remove · rename · keep', kind: 'judge' },
-      { id: 'out',  x: 760, y: 210, w: 110, label: 'Suite', sub: 'release #7', kind: 'doc' },
+      { id: 'j',    x: 580, y: 210, w: 180, label: 'Prune-only judge', sub: 'remove · rename · keep', kind: 'judge' },
+      { id: 'out',  x: 790, y: 210, w: 110, label: 'Suite', sub: 'release #7', kind: 'doc' },
       { id: 'main', x: 580, y: 355, label: 'main branch', sub: 'suite runs here', kind: 'tool' },
     ],
     edges: [
@@ -450,7 +450,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { id: 'm',   x: 340, y: 85,  label: 'Mathematician', sub: 'score 0.82', kind: 'agent' },
       { id: 'hi',  x: 340, y: 220, label: 'Historian', sub: 'score 0.06', kind: 'agent' },
       { id: 'lg',  x: 340, y: 355, label: 'Legal expert', sub: 'score 0.04', kind: 'agent' },
-      { id: 's',   x: 580, y: 290, label: 'Importance scorer', sub: 'rates each answer', kind: 'judge' },
+      { id: 's',   x: 580, y: 290, w: 180, label: 'Importance scorer', sub: 'rates each answer', kind: 'judge' },
       { id: 'v',   x: 580, y: 85,  label: 'Verifier', sub: 'checks each step', kind: 'agent' },
       { id: 'ans', x: 760, y: 85,  w: 120, label: 'Answer', sub: 'half the tokens', kind: 'doc' },
     ],
@@ -462,7 +462,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { from: 'hi', to: 's', step: 2 },
       { from: 'lg', to: 's', step: 2 },
       { from: 's', to: 'hi', label: 'prune', step: 3, dashed: true, bend: 25 },
-      { from: 's', to: 'lg', label: 'prune', step: 3, dashed: true },
+      { from: 's', to: 'lg', bend: 25, label: 'prune', step: 3, dashed: true },
       { from: 'm', to: 'v', label: 'round 2 only', step: 4 },
       { from: 'v', to: 'ans', label: 'agree → stop', step: 5 },
     ],
@@ -656,16 +656,16 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
   summary: 'The whole multi-agent setup — which agents exist, how they are wired, and their prompts — is treated as a program that can be improved automatically. An outer optimizer proposes variants, runs them on a labelled test set, keeps the best, and repeats.',
 
   diagram: {
-    w: 840, h: 440,
-    zones: [{ x: 200, y: 225, w: 480, h: 140, label: 'Candidate workflow v7 (code)' }],
+    w: 960, h: 440,
+    zones: [{ x: 170, y: 225, w: 540, h: 140, label: 'Candidate workflow v7 (code)' }],
     nodes: [
       { id: 'data', x: 105, y: 90,  label: 'Validation set', sub: '200 labelled tickets', kind: 'doc' },
       { id: 'opt',  x: 420, y: 90,  w: 190, label: 'Meta-optimizer', sub: 'MCTS · mutate graph', kind: 'lead' },
-      { id: 'arc',  x: 720, y: 90,  label: 'Archive', sub: 'best workflows', kind: 'store' },
-      { id: 'c1',   x: 280, y: 300, w: 120, label: 'Router', sub: 'node 1', kind: 'agent' },
-      { id: 'c2',   x: 440, y: 300, w: 120, label: 'Drafter', sub: 'node 2', kind: 'agent' },
-      { id: 'c3',   x: 600, y: 300, w: 120, label: 'Fact-checker', sub: 'node 3', kind: 'agent' },
-      { id: 'ev',   x: 760, y: 300, w: 120, label: 'Evaluator', sub: 'score + cost', kind: 'judge' },
+      { id: 'arc',  x: 800, y: 90,  label: 'Archive', sub: 'best workflows', kind: 'store' },
+      { id: 'c1',   x: 250, y: 300, w: 140, label: 'Router', sub: 'node 1', kind: 'agent' },
+      { id: 'c2',   x: 440, y: 300, w: 140, label: 'Drafter', sub: 'node 2', kind: 'agent' },
+      { id: 'c3',   x: 630, y: 300, w: 140, label: 'Fact-checker', sub: 'node 3', kind: 'agent' },
+      { id: 'ev',   x: 820, y: 300, w: 140, label: 'Evaluator', sub: 'score + cost', kind: 'judge' },
     ],
     edges: [
       { from: 'opt', to: 'c2', label: 'write workflow v7', step: 1 },

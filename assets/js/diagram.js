@@ -62,10 +62,12 @@
 
     const gZones = el('g', {}, svg), gEdges = el('g', {}, svg), gLabels = el('g', {}, svg), gNodes = el('g', {}, svg), gPart = el('g', {}, svg);
 
+    const zoneLabels = [];
     (d.zones || []).forEach(z => {
       el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, rx: 18, class: 'dg-zone' + (z.tone ? ' ' + z.tone : '') }, gZones);
       const t = el('text', { x: z.x + 14, y: z.y + 20, class: 'dg-zone-label' }, gZones);
       t.textContent = z.label || '';
+      zoneLabels.push({ z, t });
     });
 
     const nodes = {};
@@ -81,7 +83,8 @@
       const tx = 40;
       const lab = el('text', { x: tx, y: n.sub ? h / 2 - 3 : h / 2 + 5, class: 'dg-label' }, g);
       lab.textContent = n.label;
-      if (n.sub) { const s = el('text', { x: tx, y: h / 2 + 14, class: 'dg-sub' }, g); s.textContent = n.sub; }
+      nodes[n.id].labEl = lab;
+      if (n.sub) { const s = el('text', { x: tx, y: h / 2 + 14, class: 'dg-sub' }, g); s.textContent = n.sub; nodes[n.id].subEl = s; }
       nodes[n.id].el = g;
     });
 
@@ -99,28 +102,67 @@
       if (e.both) path.setAttribute('marker-start', `url(#${uid}a)`);
       let lab = null;
       if (e.label) {
-        const lx = 0.25 * p1[0] + 0.5 * cx + 0.25 * p2[0];
-        const ly = 0.25 * p1[1] + 0.5 * cy + 0.25 * p2[1];
-        lab = el('g', { class: 'dg-elabel', transform: `translate(${lx},${ly})` }, gLabels);
-        const t = el('text', { x: 0, y: 4, 'text-anchor': 'middle' }, lab);
-        t.textContent = e.label;
-        // measure later (after attach) to size the pill
-        lab._t = t;
+        lab = el('g', { class: 'dg-elabel' }, gLabels);
+        lab._r = el('rect', { rx: 9 }, lab);
+        lab._t = el('text', { x: 0, y: 4, 'text-anchor': 'middle' }, lab);
+        lab._t.textContent = e.label;
       }
       return { ...e, i, path, lab, len: 0 };
     }).filter(Boolean);
 
-    // size label pills now that the svg is in the DOM
-    requestAnimationFrame(() => {
-      edges.forEach(e => {
-        e.len = e.path.getTotalLength();
-        if (e.lab) {
-          let bb; try { bb = e.lab._t.getBBox(); } catch (_) { bb = { width: 60, height: 14 }; }
-          const r = el('rect', { x: -bb.width / 2 - 8, y: -bb.height / 2 - 3, width: bb.width + 16, height: bb.height + 6, rx: 9 }, null);
-          e.lab.insertBefore(r, e.lab._t);
-        }
+    /* ---- collision-aware layout: fit node text, place zone + edge labels where nothing else is ---- */
+    const bbox = t => { try { const b = t.getBBox(); if (b.width) return b; } catch (_) {} return { width: (t.textContent || '').length * 6.6, height: 13 }; };
+    const area = (a, b) => { const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); return w > 0 && h > 0 ? w * h : 0; };
+    function layout() {
+      const ns = Object.values(nodes);
+      ns.forEach(n => {
+        const avail = n.w - 40 - 10;
+        [[n.labEl, 13.5, 9.5], [n.subEl, 10.5, 8]].forEach(([t, base, min]) => {
+          if (!t) return;
+          t.style.fontSize = base + 'px'; t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust');
+          const w = bbox(t).width;
+          if (w > avail) t.style.fontSize = Math.max(min, base * avail / w) + 'px';
+          if (bbox(t).width > avail + 1) { t.setAttribute('textLength', avail); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+        });
       });
-    });
+      const obstacles = ns.map(n => ({ x: n.x - n.w / 2 - 5, y: n.y - n.h / 2 - 5, w: n.w + 10, h: n.h + 10 }));
+      const placed = [];
+      edges.forEach(e => { e.len = e.path.getTotalLength(); e.samples = []; for (let k = 1; k < 30; k++) e.samples.push(e.path.getPointAtLength(e.len * k / 30)); });
+      const onLines = (r, skip) => edges.reduce((s, e) => e === skip ? s : s + e.samples.filter(p => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h).length, 0);
+      const cost = (r, skip) => [...obstacles, ...placed].reduce((s, o) => s + area(r, o), 0) + onLines(r, skip) * 40 + ((r.x < 2 || r.y < 2 || r.x + r.w > W - 2 || r.y + r.h > H - 2) ? 1e5 : 0);
+      zoneLabels.forEach(({ z, t }) => {
+        const b = bbox(t), tw = b.width, th = b.height || 12;
+        const xs = [z.x + 14, z.x + z.w - 14 - tw], ys = [z.y + 19, z.y - 7, z.y + z.h - 9];
+        let best = null;
+        ys.forEach((y, yi) => xs.forEach((x, xi) => {
+          const r = { x: x - 4, y: y - th + 1, w: tw + 8, h: th + 4 };
+          const c = cost(r) * 10 + yi * 3 + xi * 2;
+          if (!best || c < best.c) best = { x, y, r, c };
+        }));
+        if (best) { t.setAttribute('x', best.x); t.setAttribute('y', best.y); placed.push(best.r); }
+      });
+      edges.filter(e => e.lab).forEach(e => {
+        const tb = bbox(e.lab._t), pw = tb.width + 16, ph = (tb.height || 13) + 6;
+        const r0 = e.lab._r;
+        r0.setAttribute('x', -pw / 2); r0.setAttribute('y', -ph / 2); r0.setAttribute('width', pw); r0.setAttribute('height', ph);
+        let best = null;
+        for (const off of [0, -1, 1, -2, 2, -3, 3]) for (const t of [.5, .42, .58, .34, .66, .26, .74]) {
+          const L = e.len || 1, p = e.path.getPointAtLength(t * L), q = e.path.getPointAtLength(Math.min(L, t * L + 1));
+          let nx = -(q.y - p.y), ny = q.x - p.x; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+          const step = (Math.abs(nx) * pw + Math.abs(ny) * ph) / 2 + 6;
+          const cx = p.x + nx * off * step, cy = p.y + ny * off * step;
+          const r = { x: cx - pw / 2, y: cy - ph / 2, w: pw, h: ph };
+          const c = cost(r, e) * 10 + Math.abs(off) * 25 + Math.abs(t - .5) * 60;
+          if (!best || c < best.c) best = { cx, cy, r, c };
+        }
+        e.lab.setAttribute('transform', `translate(${best.cx},${best.cy})`);
+        placed.push(best.r);
+        e.labelBox = best.r;
+      });
+    }
+    layout();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+
 
     const maxStep = edges.reduce((m, e) => Math.max(m, e.step || 0), 0);
     let cur = maxStep ? 1 : 0, playing = !reduced, visible = true, raf = 0, stepT0 = performance.now();
@@ -183,7 +225,7 @@
     requestAnimationFrame(() => { applyStep(); raf = requestAnimationFrame(frame); });
 
     return {
-      maxStep,
+      maxStep, _debug: { nodes, edges, zoneLabels, W, H },
       get step() { return cur; },
       get playing() { return playing; },
       play() { playing = true; stepT0 = performance.now(); },

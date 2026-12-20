@@ -224,13 +224,13 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { id: 'g1', x: 115, y: 210, label: 'Generation 1', sub: 'context 85% full', kind: 'agent', icon: '🥱' },
       { id: 'git', x: 410, y: 85, label: 'Git main', sub: 'code + tests', kind: 'store' },
       { id: 'board', x: 410, y: 335, label: 'Shared board', sub: 'FACT / FAIL notes', kind: 'store', icon: '📋' },
-      { id: 'h', x: 705, y: 85, label: 'Harness', sub: 'archive + new ID', kind: 'lead', icon: '⚙️' },
+      { id: 'h', x: 705, y: 210, label: 'Harness', sub: 'archive + new ID', kind: 'lead', icon: '⚙️' },
       { id: 'g2', x: 705, y: 335, label: 'Generation 2', sub: 'empty context', kind: 'agent', icon: '✨' },
     ],
     edges: [
       { from: 'g1', to: 'git', label: 'commit + push', step: 1 },
       { from: 'g1', to: 'board', label: 'lessons learned', step: 2 },
-      { from: 'g1', to: 'h', label: 'retire()', step: 3, bend: -60 },
+      { from: 'g1', to: 'h', label: 'retire()', step: 3, bend: 0},
       { from: 'h', to: 'g2', label: 'boot fresh', step: 4 },
       { from: 'git', to: 'g2', label: 'latest main', step: 5 },
       { from: 'board', to: 'g2', label: 'unread notes', step: 5 },
@@ -325,7 +325,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { id: 'p', x: 410, y: 70, label: 'Privileged LLM', sub: 'tools, no raw data', kind: 'lead', icon: '🧑‍💼' },
       { id: 'c', x: 410, y: 210, w: 170, label: 'Controller', sub: 'plain code + policy', kind: 'guard' },
       { id: 'mail', x: 110, y: 350, label: 'Untrusted email', sub: 'may hide an attack', kind: 'doc', icon: '✉️' },
-      { id: 'q', x: 410, y: 350, label: 'Quarantined LLM', sub: 'reads data, no tools', kind: 'model', icon: '🔒' },
+      { id: 'q', x: 410, y: 350, w: 170, label: 'Quarantined LLM', sub: 'reads data, no tools', kind: 'model', icon: '🔒' },
       { id: 't', x: 710, y: 210, label: 'Email tool', sub: 'create_draft()', kind: 'tool' },
     ],
     edges: [
@@ -632,7 +632,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
     nodes: [
       { id: 'a', x: 110, y: 90, label: 'Finance agent', sub: 'drafted 12 wires', kind: 'agent' },
       { id: 'g', x: 410, y: 90, label: 'Approval gate', sub: 'interrupt()', kind: 'guard', icon: '✋' },
-      { id: 'db', x: 410, y: 330, label: 'Checkpoint store', sub: 'saved state', kind: 'store' },
+      { id: 'db', x: 410, y: 330, w: 170, label: 'Checkpoint store', sub: 'saved state', kind: 'store' },
       { id: 'h', x: 710, y: 90, label: 'CFO', sub: 'approve / edit', kind: 'human' },
       { id: 'pay', x: 710, y: 330, label: 'Payment tool', sub: 'sends the wires', kind: 'tool' },
     ],

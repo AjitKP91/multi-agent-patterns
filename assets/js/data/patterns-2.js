@@ -233,7 +233,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { from: 'w1', to: 'b', label: 'CLAIM lexer', step: 1, bend: -30 },
       { from: 'w2', to: 'b', label: 'FAIL regex hangs', step: 2 },
       { from: 'b', to: 'w3', label: 'unread notes', step: 3, bend: -30 },
-      { from: 'w3', to: 'b', label: 'CLAIM codegen', step: 4, bend: 30 },
+      { from: 'w3', to: 'b', label: 'CLAIM codegen', step: 4, bend: -30},
       { from: 'w1', to: 'git', label: 'merge lexer', step: 5 },
       { from: 'w1', to: 'b', label: 'PATCH_SUMMARY', step: 6, bend: 40 },
       { from: 'w1', to: 'w2', label: 'DM if overlap', dashed: true, both: true },

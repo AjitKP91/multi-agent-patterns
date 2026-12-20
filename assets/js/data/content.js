@@ -41,15 +41,15 @@ window.AP_CHAPTER_DIAGRAMS = {
     ],
   },
   singleVsMulti: {
-    w: 820, h: 380,
-    zones: [{ x: 20, y: 20, w: 280, h: 340, label: 'One agent' }, { x: 320, y: 20, w: 480, h: 340, label: 'A multi-agent system', tone: 'good' }],
+    w: 820, h: 410,
+    zones: [{ x: 20, y: 20, w: 280, h: 370, label: 'One agent' }, { x: 320, y: 20, w: 480, h: 370, label: 'A multi-agent system', tone: 'good' }],
     nodes: [
       { id: 's', x: 160, y: 120, label: 'Generalist', sub: 'does everything', kind: 'agent' },
-      { id: 'sd', x: 160, y: 270, label: 'One full desk', sub: 'context overflows', kind: 'doc', icon: '📚' },
+      { id: 'sd', x: 160, y: 290, label: 'One full desk', sub: 'context overflows', kind: 'doc', icon: '📚' },
       { id: 'l', x: 560, y: 90, label: 'Coordinator', sub: 'splits the goal', kind: 'lead' },
-      { id: 'a', x: 420, y: 230, w: 130, label: 'Researcher', kind: 'agent', icon: '🔎' },
-      { id: 'b', x: 560, y: 300, w: 130, label: 'Writer', kind: 'agent', icon: '✍️' },
-      { id: 'c', x: 700, y: 230, w: 130, label: 'Reviewer', kind: 'judge' },
+      { id: 'a', x: 405, y: 210, w: 130, label: 'Researcher', kind: 'agent', icon: '🔎' },
+      { id: 'b', x: 560, y: 330, w: 130, label: 'Writer', kind: 'agent', icon: '✍️' },
+      { id: 'c', x: 715, y: 210, w: 130, label: 'Reviewer', kind: 'judge' },
     ],
     edges: [
       { from: 's', to: 'sd', label: 'reads it all', step: 1 },
