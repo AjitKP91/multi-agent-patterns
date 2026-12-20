@@ -96,7 +96,8 @@ window.AP_CHAPTERS = {
           <div><b>🛤️ Workflow vs. agent</b><p>A <i>workflow</i> follows a path you wrote in code. An <i>agent</i> decides the path itself. Great systems mix both.</p></div>
           <div><b>🧑‍💼 Human</b><p>People who approve, correct or take over when the agents should not decide alone.</p></div>
           <div><b>⚖️ Evaluator</b><p>A test, a rule or a judge model that decides whether the output is actually good.</p></div>
-        </div>` },
+        </div>
+        <div class="callout"><b>Workflow or multi-agent system?</b> A system is <i>multi-agent</i> when two or more agents, each with its own instructions and context, decide things and work together. A fixed chain of LLM calls, a model cascade or an approval step is a <i>workflow pattern</i> — it can wrap even a single agent. This guide covers both, because real multi-agent systems are built out of workflow patterns.</div>` },
       { id: 'questions', title: '5. The four questions every pattern answers', html: `
         <p>Every one of the 36 patterns is just a different answer to four questions. Each pattern page is organised around them:</p>
         <ol class="big-list">
@@ -117,10 +118,10 @@ window.AP_CHAPTERS = {
           <div class="con-card"><h4>⚠️ What you pay</h4><ul>
             <li><b>Tokens & money</b> — Anthropic reports its multi-agent research system used ~15× the tokens of a chat.</li>
             <li><b>Coordination overhead</b> — agents can talk past each other, repeat work or loop forever.</li>
-            <li><b>Error amplification</b> — unchecked agents can multiply each other's mistakes (Google measured up to 17.2×).</li>
+            <li><b>Error amplification</b> — unchecked agents can multiply each other's mistakes (Google measured 17.2× more errors for independent agents than a single agent).</li>
             <li><b>Harder debugging</b> — a bug may live <i>between</i> agents, not inside one.</li>
             <li><b>Bigger attack surface</b> — one injected instruction can travel through the whole team.</li>
-            <li><b>Sequential tasks get worse</b> — when every step depends on the previous one, splitting hurts.</li></ul></div>
+            <li><b>Sequential tasks can get worse</b> — when every step depends on the previous one, splitting can hurt (−39% to −70% on one planning benchmark).</li></ul></div>
         </div>
         <div class="callout tip">Ready? The patterns go from simple to complex. Start with <a href="#/p/sequential-pipeline">#1 Sequential Pipeline</a>, or browse the <a href="#/patterns">map of all 36</a>.</div>` },
     ],
@@ -213,8 +214,8 @@ window.AP_CHAPTERS = {
         <div class="stat-cards">
           <div class="stat"><b>41–86.7%</b><span>failure rates across 7 popular open-source multi-agent frameworks</span><small>MAST, Cemri et al. 2025 · <a href="https://arxiv.org/abs/2503.13657" target="_blank" rel="noopener">arXiv ↗</a></small></div>
           <div class="stat"><b>14</b><span>distinct failure modes, in 3 root-cause groups</span><small>MAST taxonomy</small></div>
-          <div class="stat"><b>17.2×</b><span>error amplification for independent agents with no verification</span><small>Kim et al., Google 2025 · <a href="https://arxiv.org/abs/2512.08296" target="_blank" rel="noopener">arXiv ↗</a></small></div>
-          <div class="stat"><b>−39…−70%</b><span>performance drop when splitting tightly sequential tasks</span><small>Towards a Science of Scaling Agent Systems</small></div>
+          <div class="stat"><b>17.2×</b><span>more trace-level errors for independent agents (no checking) than a single agent; centralized coordination: 4.4×</span><small>Kim et al., Google 2025 · <a href="https://arxiv.org/abs/2512.08296" target="_blank" rel="noopener">arXiv ↗</a></small></div>
+          <div class="stat"><b>−39…−70%</b><span>performance drop for multi-agent set-ups on PlanCraft, a sequential planning benchmark</span><small>Kim et al. 2025 · one benchmark, not a universal rule</small></div>
         </div>
         <h4>The three root causes (MAST)</h4>
         <div class="bars">

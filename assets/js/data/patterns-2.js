@@ -246,7 +246,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
     'Worker 3 joins late. At the start of its turn it is shown only the notes it has not read yet — a compact digest, not anyone\'s chat transcript.',
     'Worker 3 picks an unclaimed area (code generation), posts its own CLAIM, and starts working.',
     'Worker 1 finishes and merges its lexer into the shared Git repo — the real artifact lives there, not on the board.',
-    'Worker 1 then posts a PATCH_SUMMARY with evidence (which tests pass), so peers can trust and build on it.',
+    'Worker 1 then posts a PATCH_SUMMARY with evidence (which tests pass), so peers can check it and build on it.',
   ],
 
   example: {
@@ -257,7 +257,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { t: '00:40', text: 'Worker 2 posts FAIL: "regex tokenizer hangs >30s on nested input — do not retry".' },
       { t: '00:41', text: 'The other 30 workers see that FAIL at the start of their next turn and skip that approach entirely.' },
       { t: '01:10', text: 'Worker 1 merges and posts PATCH_SUMMARY: files=lexer.c | idea=table scanner | evidence=24 tests passed.' },
-      { t: '01:12', text: 'A note saying evidence=tbd is rejected by the board — only checked claims get in.' },
+      { t: '01:12', text: 'A patch note saying evidence=tbd is rejected. The board checks that evidence is written down — it does not run the tests, so peers still verify what matters to them.' },
     ],
   },
 
@@ -267,7 +267,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
     desks: [
       { agent: 'Worker 3 (just joined)', items: ['Task brief', '3 unread CLAIMs', '1 FAIL: regex hangs', 'Its own scratch work'] },
       { agent: 'Worker 1', items: ['Its own lexer code', '2 new notes since last turn', 'Nothing of Worker 3\'s private reasoning'] },
-      { agent: 'Board service', items: ['All notes, append-only', 'Each worker\'s read cursor', 'Claim expiry timers', 'Evidence check on patches'] },
+      { agent: 'Board service', items: ['All notes, append-only', 'Each worker\'s read cursor', 'Claim expiry timers', 'Evidence-format check (does not run tests)'] },
     ],
     sample: '[worker2/FAIL +40m]  regex tokenizer hangs >30s on nested input — do not retry\n[worker1/CLAIM +5m]  lexer: tokens + error recovery\n[worker1/PATCH +70m] files=lexer.c | idea=table scanner | evidence=24 passed\n[worker3/FACT +72m]  CLI exits 64 on bad UTF-8 [G812]',
   },
@@ -568,9 +568,9 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
     title: 'A coding assistant with a per-session budget',
     scenario: 'A company gives every coding session 200 credits so costs stay predictable across teams. Routine actions are cheap; specialist reviews are expensive.',
     timeline: [
-      { t: 'Step 1', text: 'Agent reads 3 files (2 credits each) and edits code itself with a small model (5 credits).' },
-      { t: 'Step 2', text: 'The diff touches auth/, so it pays the Security Auditor 50 credits for a review.' },
-      { t: 'Step 3', text: 'At 30 credits left the proxy warns: "low budget — wrap up". The agent skips an optional refactor.' },
+      { t: 'Step 1', text: 'Agent reads the source file it needs (2 credits) and edits the code itself. Balance: 198.' },
+      { t: 'Step 2', text: 'The diff touches auth/, so it pays the Security Auditor 50 credits for a review. Balance: 148.' },
+      { t: 'Step 3', text: 'An optional full-repo refactor review would cost 130 credits and leave too little for wrap-up, so the agent skips it.' },
       { t: 'End', text: 'Session closes with a working patch, a security review and a cost report charged to the team.' },
     ],
   },
@@ -773,7 +773,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
     timeline: [
       { t: 'Round 1', text: 'Generator writes SELECT customer, SUM(amount) FROM refunds GROUP BY customer.' },
       { t: 'Round 1', text: 'Critic: "FAIL — no tenant_id filter; no date range for last month."' },
-      { t: 'Round 2', text: 'Generator adds WHERE tenant_id = :t AND created_at >= date_trunc(\'month\', now()) - interval \'1 month\'.' },
+      { t: 'Round 2', text: 'Generator adds WHERE tenant_id = :t AND created_at >= date_trunc(\'month\', now()) - interval \'1 month\' AND created_at < date_trunc(\'month\', now()).' },
       { t: 'Round 2', text: 'Critic\'s tests pass. Query approved after 2 of max 3 rounds.' },
     ],
   },

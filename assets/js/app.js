@@ -127,8 +127,8 @@
       <section class="hero"><canvas id="heroCanvas"></canvas>
         <div class="hero-inner">
           <span class="eyebrow"><span class="dot"></span> A free, visual field guide for beginners</span>
-          <h1><span class="grad">Many minds.</span><br/>One goal.</h1>
-          <p class="lead">Learn how AI agents team up to <span class="typed" id="typed">research faster</span><br/>— through ${PATTERNS.length} design patterns, each with an animated diagram, a real example and where it is used today.</p>
+          <h1><span class="grad">Multi-Agent System</span><br/>Patterns</h1><p class="tagline">Many minds. One goal.</p>
+          <p class="lead">A beginner's guide to multi-agent AI: how AI agents team up to <span class="typed" id="typed">research faster</span><br/>— through ${PATTERNS.length} design patterns, each with an animated diagram, a real example and where it is used today.</p>
           <div class="cta-row"><a class="btn primary" href="#/basics">Start from zero <span class="arrow">→</span></a><a class="btn" href="#/patterns">Explore all ${PATTERNS.length} patterns</a></div>
         </div><div class="scroll-cue">scroll ↓</div></section>
       <div class="stats">
@@ -154,7 +154,7 @@
     const filters = `<button class="filter ${!fam ? 'on' : ''}" data-f="0">All ${PATTERNS.length}</button>` + FAMS.map(f => `<button class="filter ${fam === f.n ? 'on' : ''}" style="--c:${f.color}" data-f="${f.n}">${f.icon} ${esc(f.short)}</button>`).join('');
     const groups = FAMS.map(f => `<section class="fam-sec" data-fam="${f.n}"><div class="block-title reveal" style="--fam:${f.color};margin-top:34px"><span class="ico">${f.icon}</span><h2>${f.n}. ${esc(f.name)}<small>${esc(f.blurb)}</small></h2></div>
       <div class="p-grid">${PATTERNS.filter(p => p.family === f.n).map(pcard).join('')}</div></section>`).join('');
-    return `<div class="page wide"><div class="explorer-head"><div><div class="chapter-head" style="margin:0"><span class="kicker">The map</span><h1>All ${PATTERNS.length} patterns</h1><p>Ordered from simple to advanced. Hover a card, pick a family, or search.</p></div></div>
+    return `<div class="page wide"><div class="explorer-head"><div><div class="chapter-head" style="margin:0"><span class="kicker">The map</span><h1>All ${PATTERNS.length} patterns</h1><p>Ordered from simple to advanced. Hover a card, pick a family, or search.</p><p class="muted note">Not every pattern needs many autonomous agents. Some — like a prompt chain, a model cascade or an approval gate — are workflow patterns that also work around a single agent; they are here because multi-agent systems are built from them.</p></div></div>
       <input class="find" id="find" placeholder="Filter by name, idea or tool…" /></div>
       <div class="filters" id="filters">${filters}</div><div id="groups">${groups}</div><div class="empty" id="empty" hidden>No pattern matches that search.</div></div>${footer()}`;
   }
@@ -201,13 +201,14 @@
       <nav class="toc-pills" id="tocPills">${sections.map(s => `<a href="#/p/${p.id}?s=${s[0]}" data-s="${s[0]}">${s[1]}</a>`).join('')}</nav>
 
       <section class="block" id="s-how"><div class="block-title reveal"><span class="ico">🎬</span><h2>How it works<small>Press play, or click any step to jump to it</small></h2></div>
-        <div class="diagram-card reveal"><div id="dg"></div>
+        <div class="diagram-card reveal"><div class="swipe-hint">↔ Swipe the diagram sideways to see all of it</div><div id="dg"></div>
           <div class="player"><button class="play" id="pPlay" aria-label="Play or pause">❚❚</button><button id="pPrev" aria-label="Previous step">‹</button><button id="pNext" aria-label="Next step">›</button>
             <div class="cap" id="pCap"></div><div class="dots" id="pDots"></div></div>
           <div class="legend"><span>● moving dots = messages / data</span><span>— solid = main flow</span><span>- - dashed = optional / background</span></div></div>
         <div class="steps" id="steps" style="margin-top:16px">${p.steps.map((s, k) => `<div class="step reveal" data-k="${k + 1}"><span class="sn">${k + 1}</span><p>${esc(s)}</p></div>`).join('')}</div></section>
 
       <section class="block" id="s-example"><div class="block-title reveal"><span class="ico">🍳</span><h2>A concrete example</h2></div>
+        <p class="muted note">📝 Illustrative scenario — names, times and numbers are made up to explain the idea. Research results are in “How it's evaluated” below.</p>
         <div class="example"><div class="scenario reveal"><h3>${esc(p.example.title)}</h3><p>${esc(p.example.scenario)}</p></div>
         <div class="timeline">${p.example.timeline.map(t => `<div class="tl reveal"><time>${esc(t.t)}</time><p>${esc(t.text)}</p></div>`).join('')}</div></div></section>
 
@@ -292,7 +293,7 @@
     $$('.diagram-slot').forEach(slot => {
       const d = window.AP_CHAPTER_DIAGRAMS[slot.dataset.diagram];
       const steps = (slot.dataset.steps || '').split('|');
-      slot.innerHTML = `<div class="diagram-card" style="--fam:var(--accent-2)"><div class="dgc"></div><div class="player"><button class="play">❚❚</button><div class="cap"></div><div class="dots">${steps.map((_, k) => `<i data-k="${k + 1}"></i>`).join('')}</div></div></div>`;
+      slot.innerHTML = `<div class="diagram-card" style="--fam:var(--accent-2)"><div class="swipe-hint">↔ Swipe the diagram sideways to see all of it</div><div class="dgc"></div><div class="player"><button class="play">❚❚</button><div class="cap"></div><div class="dots">${steps.map((_, k) => `<i data-k="${k + 1}"></i>`).join('')}</div></div></div>`;
       const ctrl = window.APDiagram.render($('.dgc', slot), d, {});
       activeDiagrams.push(ctrl);
       const cap = $('.cap', slot), btn = $('.play', slot);
@@ -491,7 +492,7 @@
     else if (parts[0] === 'glossary') { html = pageGlossary(); title = 'Glossary'; }
     else { html = `<div class="page"><div class="chapter-head"><span class="kicker">404</span><h1>This agent got lost.</h1><p>That page doesn't exist. <a href="#/">Go home</a> or <a href="#/patterns">browse the patterns</a>.</p></div></div>`; }
     app.innerHTML = html;
-    document.title = title + ' — Agent Patterns';
+    document.title = title + ' — Multi-Agent System Patterns';
     setActiveNav(active, parts[0] === 'p' ? parts[1] : null);
     after(); reveals();
     if (sParam && $('#s-' + sParam)) setTimeout(() => $('#s-' + sParam).scrollIntoView(), 60);

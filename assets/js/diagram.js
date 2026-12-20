@@ -60,7 +60,7 @@
     el('circle', { cx: 1, cy: 1, r: 1, class: 'dg-dot' }, gp);
     el('rect', { x: 0, y: 0, width: W, height: H, fill: `url(#${uid}p)` }, svg);
 
-    const gZones = el('g', {}, svg), gEdges = el('g', {}, svg), gLabels = el('g', {}, svg), gNodes = el('g', {}, svg), gPart = el('g', {}, svg);
+    const gZones = el('g', {}, svg), gEdges = el('g', {}, svg), gPart = el('g', {}, svg), gLabels = el('g', {}, svg), gNodes = el('g', {}, svg);
 
     const zoneLabels = [];
     (d.zones || []).forEach(z => {
@@ -165,7 +165,7 @@
 
 
     const maxStep = edges.reduce((m, e) => Math.max(m, e.step || 0), 0);
-    let cur = maxStep ? 1 : 0, playing = !reduced, visible = true, raf = 0, stepT0 = performance.now();
+    let pausedAt = 0, cur = maxStep ? 1 : 0, playing = !reduced, visible = true, raf = 0, stepT0 = performance.now();
     const STEP_MS = opts.stepMs || 2600;
     const listeners = [];
     const particles = [];
@@ -197,13 +197,15 @@
     function frame(now) {
       raf = requestAnimationFrame(frame);
       if (!visible) return;
+      if (!playing) { pausedAt = pausedAt || now; return; }
+      if (pausedAt) { particles.forEach(p => { p.t0 += now - pausedAt; }); pausedAt = 0; }
       if (playing && maxStep && now - stepT0 > STEP_MS) { cur = cur % maxStep + 1; stepT0 = now; applyStep(); lastHotSpawn = 0; }
       if (!reduced) {
         if (maxStep && now - lastHotSpawn > 620) {
           edges.filter(e => e.step === cur).forEach(e => spawn(e, true));
           lastHotSpawn = now;
         }
-        if (now - lastAmbient > 900) {
+        if (!maxStep && now - lastAmbient > 900) {
           const amb = edges.filter(e => !e.step);
           if (amb.length) spawn(amb[Math.floor(Math.random() * amb.length)], false);
           lastAmbient = now;
@@ -231,7 +233,7 @@
       play() { playing = true; stepT0 = performance.now(); },
       pause() { playing = false; },
       toggle() { playing ? this.pause() : this.play(); return playing; },
-      go(i) { if (!maxStep) return; cur = ((i - 1 + maxStep) % maxStep) + 1; stepT0 = performance.now(); lastHotSpawn = 0; applyStep(); },
+      go(i) { if (!maxStep) return; particles.splice(0).forEach(p => p.c.remove()); cur = ((i - 1 + maxStep) % maxStep) + 1; stepT0 = performance.now(); lastHotSpawn = 0; applyStep(); },
       next() { this.go(cur + 1); },
       prev() { this.go(cur - 1); },
       onStep(f) { listeners.push(f); },

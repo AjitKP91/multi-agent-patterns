@@ -34,7 +34,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { from: 'a2', to: 't', label: 'VIOLATION', step: 2 },
       { from: 'a3', to: 't', label: 'SAFE', step: 2 },
       { from: 't', to: 'ok', label: '2 of 3 agree', step: 3 },
-      { from: 't', to: 'h', label: 'split → escalate', step: 4, dashed: true },
+      { from: 't', to: 'h', label: 'no quorum → human', step: 4, dashed: true },
     ],
   },
 
@@ -42,7 +42,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
     'The very same ticket and question go to three independent voters — ideally different models or different prompts, so they do not share the same blind spots.',
     'Each voter answers alone and returns only a short, structured label (plus a confidence). Nobody sees anyone else’s answer.',
     'The tally counts the votes. Two of three say VIOLATION, which meets the 2-of-3 quorum, so the decision is applied automatically.',
-    'If the votes had been split with no quorum (or confidence was low), the tally would send the case to a human instead of guessing.',
+    'If a voter abstains (“unsure”) or confidence is too low, no label reaches 2 confident votes — so the tally sends the case to a human instead of guessing.',
   ],
 
   example: {
@@ -547,7 +547,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
   level: 3,
   emoji: '📉',
   analogy: 'A supermarket closes checkout lanes when the queues are short and cashiers start doing each other’s work — and reopens lanes the moment a rush arrives.',
-  summary: 'Team size is not a fixed guess made before the run; it changes while the work happens. When a worker starts duplicating work someone else already claimed, it is retired without a replacement. When tests show new problems, paused capacity comes back.',
+  summary: 'Team size is not a fixed guess made before the run; it changes while the work happens. A person sets the maximum team size before the run; the team can only shrink below it. A worker that duplicates work someone else already claimed is stopped and its slot closes for good. Workers that left early on their own only pause their slot — when tests show new problems, those paused slots reopen (never above the maximum).',
 
   diagram: {
     w: 860, h: 440,
@@ -653,7 +653,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
   level: 3,
   emoji: '🧬',
   analogy: 'Instead of hand-designing one factory layout, you let a simulator try fifty layouts overnight, measure which one makes the fewest defects per dollar, and build the winner.',
-  summary: 'The whole multi-agent setup — which agents exist, how they are wired, and their prompts — is treated as a program that can be improved automatically. An outer optimizer proposes variants, runs them on a labelled test set, keeps the best, and repeats.',
+  summary: 'The whole multi-agent setup — which agents exist, how they are wired, and their prompts — is treated as a program that can be improved automatically. An outer optimizer proposes variants, scores them on a labelled validation set, keeps the best, and repeats. A separate test set, never seen by the optimizer, gives the final score.',
 
   diagram: {
     w: 960, h: 440,
