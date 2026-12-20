@@ -249,7 +249,7 @@
     dots.innerHTML = p.steps.map((_, k) => `<i data-k="${k + 1}"></i>`).join('');
     const playBtn = $('#pPlay');
     const sync = cur => {
-      cap.innerHTML = `<span><b style="color:var(--fam)">Step ${cur}/${p.steps.length}</b> — ${esc(p.steps[cur - 1] || '')}</span>`;
+      cap.innerHTML = `<span><b style="color:var(--fam-ink)">Step ${cur}/${p.steps.length}</b> — ${esc(p.steps[cur - 1] || '')}</span>`;
       $$('i', dots).forEach(d => d.classList.toggle('on', +d.dataset.k === cur));
       steps.forEach(s => s.classList.toggle('on', +s.dataset.k === cur));
     };
@@ -366,7 +366,7 @@
 
   function protocolTable() {
     $('#protocolTable').innerHTML = `<div class="table-wrap"><table class="matrix"><thead><tr><th>#</th><th>Pattern</th><th>Main communication mechanism</th></tr></thead><tbody>
-      ${PATTERNS.map(p => { const f = famOf(p.family); return `<tr><td style="color:${f.color};font-family:var(--mono)">${p.n}</td><td><a href="#/p/${p.id}">${p.emoji} ${esc(shortName(p.name))}</a></td><td><b>${esc(p.protocol.mech)}</b><br/><span class="muted" style="font-size:13px">${esc(p.protocol.detail)}</span></td></tr>`; }).join('')}
+      ${PATTERNS.map(p => { const f = famOf(p.family); return `<tr><td style="--c:${f.color};color:var(--c-ink);font-family:var(--mono)">${p.n}</td><td><a href="#/p/${p.id}">${p.emoji} ${esc(shortName(p.name))}</a></td><td><b>${esc(p.protocol.mech)}</b><br/><span class="muted" style="font-size:13px">${esc(p.protocol.detail)}</span></td></tr>`; }).join('')}
       </tbody></table></div>`;
   }
 
