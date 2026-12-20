@@ -22,7 +22,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { id: 'a1', x: 360, y: 80,  label: 'Voter A', sub: 'model A', kind: 'agent' },
       { id: 'a2', x: 360, y: 210, label: 'Voter B', sub: 'model B', kind: 'agent' },
       { id: 'a3', x: 360, y: 340, w: 170, label: 'Voter C', sub: 'model C · other prompt', kind: 'agent' },
-      { id: 't',  x: 620, y: 210, label: 'Tally', sub: 'majority · quorum 2/3', kind: 'judge', icon: '🗳️' },
+      { id: 't',  x: 620, y: 210, w: 166, label: 'Tally', sub: 'majority · quorum 2/3', kind: 'judge', icon: '🗳️' },
       { id: 'ok', x: 620, y: 80,  label: 'Decision', sub: 'auto-applied', kind: 'doc' },
       { id: 'h',  x: 620, y: 340, w: 180, label: 'Human moderator', sub: 'only if no quorum', kind: 'human' },
     ],
@@ -451,8 +451,8 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { id: 'hi',  x: 340, y: 220, label: 'Historian', sub: 'score 0.06', kind: 'agent' },
       { id: 'lg',  x: 340, y: 355, label: 'Legal expert', sub: 'score 0.04', kind: 'agent' },
       { id: 's',   x: 580, y: 290, w: 180, label: 'Importance scorer', sub: 'rates each answer', kind: 'judge' },
-      { id: 'v',   x: 580, y: 85,  label: 'Verifier', sub: 'checks each step', kind: 'agent' },
-      { id: 'ans', x: 760, y: 85,  w: 120, label: 'Answer', sub: 'half the tokens', kind: 'doc' },
+      { id: 'v',   x: 568, y: 85,  label: 'Verifier', sub: 'checks each step', kind: 'agent' },
+      { id: 'ans', x: 754, y: 85,  w: 132, label: 'Answer', sub: 'half the tokens', kind: 'doc' },
     ],
     edges: [
       { from: 'q', to: 'm', label: 'round 1', step: 1, bend: -20 },
@@ -656,16 +656,16 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
   summary: 'The whole multi-agent setup — which agents exist, how they are wired, and their prompts — is treated as a program that can be improved automatically. An outer optimizer proposes variants, scores them on a labelled validation set, keeps the best, and repeats. A separate test set, never seen by the optimizer, gives the final score.',
 
   diagram: {
-    w: 960, h: 440,
-    zones: [{ x: 170, y: 225, w: 540, h: 140, label: 'Candidate workflow v7 (code)' }],
+    w: 860, h: 440,
+    zones: [{ x: 130, y: 225, w: 490, h: 140, label: 'Candidate workflow v7 (code)' }],
     nodes: [
       { id: 'data', x: 105, y: 90,  label: 'Validation set', sub: '200 labelled tickets', kind: 'doc' },
       { id: 'opt',  x: 420, y: 90,  w: 190, label: 'Meta-optimizer', sub: 'MCTS · mutate graph', kind: 'lead' },
-      { id: 'arc',  x: 800, y: 90,  label: 'Archive', sub: 'best workflows', kind: 'store' },
-      { id: 'c1',   x: 250, y: 300, w: 140, label: 'Router', sub: 'node 1', kind: 'agent' },
-      { id: 'c2',   x: 440, y: 300, w: 140, label: 'Drafter', sub: 'node 2', kind: 'agent' },
-      { id: 'c3',   x: 630, y: 300, w: 140, label: 'Fact-checker', sub: 'node 3', kind: 'agent' },
-      { id: 'ev',   x: 820, y: 300, w: 140, label: 'Evaluator', sub: 'score + cost', kind: 'judge' },
+      { id: 'arc',  x: 760, y: 90,  label: 'Archive', sub: 'best workflows', kind: 'store' },
+      { id: 'c1',   x: 205, y: 300, w: 130, label: 'Router', sub: 'node 1', kind: 'agent' },
+      { id: 'c2',   x: 375, y: 300, w: 130, label: 'Drafter', sub: 'node 2', kind: 'agent' },
+      { id: 'c3',   x: 545, y: 300, w: 130, label: 'Fact-checker', sub: 'node 3', kind: 'agent' },
+      { id: 'ev',   x: 745, y: 300, w: 130, label: 'Evaluator', sub: 'score + cost', kind: 'judge' },
     ],
     edges: [
       { from: 'opt', to: 'c2', label: 'write workflow v7', step: 1 },

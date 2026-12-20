@@ -627,3 +627,48 @@ footer.foot a { color: var(--muted); }
   :root { --t-h2: 23px; --t-h3: 18.5px; --t-lead: 17.5px; --t-body: 16px; --t-small: 14.5px; }
 }
 .seen .ty { font-size: 11.5px; }
+
+/* every diagram drawn at the same scale, so its text has the same size everywhere */
+.dg-svg { width: min(100%, var(--dw, 100%)); margin: 0 auto; }
+.dg-sub { font-size: 11px; }
+.dg-elabel text { font-size: 11.5px; }
+.dg-zone-label { font-size: 11.5px; }
+
+/* heading scale (Material 3-style: display ≤ 57–72 for heroes, page titles ≈ 2.5× body) */
+.p-hero h1 { font-size: clamp(30px, 3.4vw, 42px); line-height: 1.15; letter-spacing: -.025em; }
+.chapter-head h1 { font-size: clamp(32px, 3.6vw, 44px); line-height: 1.15; }
+.hero h1 { font-size: clamp(40px, 6vw, 72px); }
+.tagline { font-size: clamp(20px, 2.4vw, 26px); }
+.section-head h2 { font-size: clamp(26px, 3vw, 36px); }
+.p-hero .big-emo { font-size: 60px; }
+
+/* ---------- site-wide animated background ---------- */
+#bgCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: .4; transition: opacity .6s ease; }
+body.is-home #bgCanvas { opacity: .9; }
+[data-theme='light'] #bgCanvas { opacity: .32; }
+[data-theme='light'] body.is-home #bgCanvas { opacity: .75; }
+@media (prefers-reduced-motion: reduce) { #bgCanvas { display: none; } }
+
+/* ---------- diagram toolbar (small screens) ---------- */
+.dg-tools { display: none; }
+.fs-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border-2); background: var(--surface-solid); color: var(--text); font: 600 13px var(--font); cursor: pointer; }
+.fs-btn:active { transform: scale(.97); }
+@media (max-width: 900px) {
+  .dg-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 0; }
+  .dg-tools .swipe-hint { padding: 0; }
+}
+
+/* ---------- full-screen landscape viewer ---------- */
+.fs-overlay { position: fixed; inset: 0; z-index: 300; background: var(--bg); animation: page-in .3s ease; }
+.fs-inner { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: radial-gradient(1200px 600px at 20% 0%, color-mix(in srgb, var(--fam) 10%, transparent), transparent), var(--bg); }
+.fs-overlay.rotated .fs-inner { width: 100vh; width: 100dvh; height: 100vw; transform: rotate(90deg) translateY(-100%); transform-origin: top left; }
+.fs-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--border); }
+.fs-head b { font-family: var(--display); font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-close { flex: none; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-2); background: var(--surface-solid); color: var(--text); font: 700 14px var(--font); cursor: pointer; }
+.fs-stage { flex: 1; min-height: 0; padding: 6px 10px; display: flex; }
+.fs-dg { flex: 1; min-width: 0; min-height: 0; }
+.fs-dg .dg { height: 100%; padding: 0; overflow: hidden; }
+.fs-dg .dg-svg { width: 100% !important; height: 100% !important; min-width: 0 !important; }
+.fs-player { flex: none; flex-wrap: nowrap !important; padding: 8px 14px; }
+.fs-player .cap { order: 0 !important; flex: 1 1 auto !important; flex-basis: auto !important; font-size: 14px; min-height: 0; }
+.fs-player .dots { margin-left: 0 !important; }

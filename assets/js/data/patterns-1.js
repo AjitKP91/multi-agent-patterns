@@ -14,15 +14,15 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
   summary: 'Agents run one after another in a fixed order that your code decides. Each agent does one focused job on the output of the step before it. Small code checks (“gates”) between steps catch mistakes before they travel further down the line.',
 
   diagram: {
-    w: 1100, h: 320,
-    zones: [{ x: 225, y: 100, w: 610, h: 100, label: 'Fixed order, decided by your code' }],
+    w: 820, h: 380,
+    zones: [{ x: 15, y: 150, w: 570, h: 100, label: 'Fixed order, decided by your code' }],
     nodes: [
-      { id: 'u',  x: 95,  y: 150, label: 'Customer', sub: 'uploads claim PDF', kind: 'user' },
-      { id: 'a1', x: 315, y: 150, label: 'Intake Agent', sub: 'extract fields', kind: 'agent' },
-      { id: 'a2', x: 535, y: 150, label: 'Policy Agent', sub: 'check coverage', kind: 'agent' },
-      { id: 'a3', x: 755, y: 150, label: 'Letter Agent', sub: 'write decision', kind: 'agent' },
-      { id: 'g',  x: 425, y: 260, label: 'Gate', sub: 'schema check (code)', kind: 'guard' },
-      { id: 'o',  x: 985, y: 150, label: 'Decision letter', sub: 'final output', kind: 'doc' },
+      { id: 'u',  x: 100,  y: 62, label: 'Customer', sub: 'uploads claim PDF', kind: 'user' },
+      { id: 'a1', x: 100, y: 200, label: 'Intake Agent', sub: 'extract fields', kind: 'agent' },
+      { id: 'a2', x: 300, y: 200, label: 'Policy Agent', sub: 'check coverage', kind: 'agent' },
+      { id: 'a3', x: 500, y: 200, label: 'Letter Agent', sub: 'write decision', kind: 'agent' },
+      { id: 'g',  x: 200, y: 320, w: 164, label: 'Gate', sub: 'schema check (code)', kind: 'guard' },
+      { id: 'o',  x: 715, y: 200, label: 'Decision letter', sub: 'final output', kind: 'doc' },
     ],
     edges: [
       { from: 'u',  to: 'a1', label: 'claim.pdf', step: 1 },
@@ -218,16 +218,16 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
   summary: 'A splitter breaks the work into independent pieces and sends them to several workers at the same time (fan-out). When they finish, one aggregator merges their results into one answer (fan-in). Workers never talk to each other, so it is fast and simple.',
 
   diagram: {
-    w: 1000, h: 420,
-    zones: [{ x: 410, y: 35, w: 180, h: 350, label: 'Isolated — no cross-talk' }],
+    w: 880, h: 450,
+    zones: [{ x: 240, y: 50, w: 180, h: 380, label: 'Isolated — no cross-talk' }],
     nodes: [
-      { id: 'u',  x: 90,  y: 210, label: 'Lawyer', sub: '100-page contract', kind: 'user' },
-      { id: 's',  x: 280, y: 210, w: 140, label: 'Splitter', sub: 'cut into chunks', kind: 'lead', icon: '✂️' },
-      { id: 'w1', x: 500, y: 85,  label: 'Worker A', sub: 'pages 1–33', kind: 'agent' },
-      { id: 'w2', x: 500, y: 210, label: 'Worker B', sub: 'pages 34–66', kind: 'agent' },
-      { id: 'w3', x: 500, y: 335, label: 'Worker C', sub: 'pages 67–100', kind: 'agent' },
-      { id: 'a',  x: 720, y: 210, label: 'Aggregator', sub: 'dedupe + merge', kind: 'judge', icon: '🧺' },
-      { id: 'o',  x: 905, y: 210, w: 140, label: 'Risk summary', sub: 'one report', kind: 'doc' },
+      { id: 'u',  x: 95,  y: 85, label: 'Lawyer', sub: '100-page contract', kind: 'user' },
+      { id: 's',  x: 95, y: 240, w: 140, label: 'Splitter', sub: 'cut into chunks', kind: 'lead', icon: '✂️' },
+      { id: 'w1', x: 330, y: 100,  label: 'Worker A', sub: 'pages 1–33', kind: 'agent' },
+      { id: 'w2', x: 330, y: 240, label: 'Worker B', sub: 'pages 34–66', kind: 'agent' },
+      { id: 'w3', x: 330, y: 380, label: 'Worker C', sub: 'pages 67–100', kind: 'agent' },
+      { id: 'a',  x: 565, y: 240, label: 'Aggregator', sub: 'dedupe + merge', kind: 'judge', icon: '🧺' },
+      { id: 'o',  x: 780, y: 240, w: 140, label: 'Risk summary', sub: 'one report', kind: 'doc' },
     ],
     edges: [
       { from: 'u',  to: 's',  label: 'contract', step: 1 },
@@ -757,11 +757,11 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
 
   diagram: {
     w: 860, h: 440,
-    zones: [{ x: 95, y: 195, w: 610, h: 90, label: 'Orchestrator\'s two ledgers' }],
+    zones: [{ x: 78, y: 195, w: 627, h: 90, label: 'Orchestrator\'s two ledgers' }],
     nodes: [
       { id: 'u',  x: 95,  y: 80,  label: 'Manager', sub: 'open-ended goal', kind: 'user' },
       { id: 'o',  x: 400, y: 80,  w: 180, label: 'Orchestrator', sub: 'outer + inner loop', kind: 'lead' },
-      { id: 'tl', x: 175, y: 240, w: 150, label: 'Task Ledger', sub: 'facts · guesses · plan', kind: 'store', icon: '📒' },
+      { id: 'tl', x: 166, y: 240, w: 166, label: 'Task Ledger', sub: 'facts · guesses · plan', kind: 'store', icon: '📒' },
       { id: 'pl', x: 610, y: 240, w: 170, label: 'Progress Ledger', sub: 'done? stuck? next?', kind: 'store', icon: '⏱️' },
       { id: 'ws', x: 200, y: 380, label: 'WebSurfer', sub: 'browser', kind: 'agent', icon: '🌐' },
       { id: 'fs', x: 400, y: 380, label: 'FileSurfer', sub: 'local files', kind: 'agent', icon: '📁' },

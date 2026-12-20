@@ -18,7 +18,7 @@ window.auditDiagrams = async function () {
         if (!t) return;
         const fs = parseFloat(t.style.fontSize);
         if (t.getAttribute('textLength')) issues.push(`node ${r.id} ${k} squeezed (too long for width ${r.w})`);
-        else if ((k === 'label' && fs < 12) || (k === 'sub' && fs < 9.5)) issues.push(`node ${r.id} ${k} shrunk to ${fs.toFixed(1)}px`);
+        else if ((k === 'label' && fs < 12) || (k === 'sub' && fs < 10)) issues.push(`node ${r.id} ${k} shrunk to ${fs.toFixed(1)}px`);
       });
     });
     const LB = edges.filter(e => e.labelBox).map(e => ({ e, r: e.labelBox }));

@@ -331,8 +331,8 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
       { id: 'wh', x: 110, y: 80, label: 'Shop webhook', sub: 'order system', kind: 'event' },
       { id: 'ev', x: 110, y: 360, label: 'Evidence Agent', sub: 'subscribes: disputed', kind: 'agent' },
       { id: 'bus', x: 410, y: 220, w: 240, h: 64, label: 'Event bus', sub: 'durable topic log', kind: 'store', icon: '📡' },
-      { id: 'pol', x: 410, y: 380, label: 'Policy Agent', sub: 'subscribes: evidence', kind: 'agent' },
-      { id: 'no', x: 710, y: 80, label: 'Notify Agent', sub: 'subscribes: approved', kind: 'agent' },
+      { id: 'pol', x: 410, y: 380, w: 164, label: 'Policy Agent', sub: 'subscribes: evidence', kind: 'agent' },
+      { id: 'no', x: 718, y: 80, w: 164, label: 'Notify Agent', sub: 'subscribes: approved', kind: 'agent' },
       { id: 'au', x: 710, y: 360, label: 'Audit Logger', sub: 'subscribes: *', kind: 'tool' },
     ],
     edges: [
@@ -843,7 +843,7 @@ window.AP_PATTERNS = (window.AP_PATTERNS || []).concat([
     w: 820, h: 440,
     zones: [{ x: 310, y: 25, w: 200, h: 390, label: 'Debate rounds (2–3)' }],
     nodes: [
-      { id: 'q', x: 120, y: 220, label: 'Question', sub: 'Postgres or Dynamo?', kind: 'doc' },
+      { id: 'q', x: 125, y: 220, w: 164, label: 'Question', sub: 'Postgres or Dynamo?', kind: 'doc' },
       { id: 'a', x: 410, y: 90, label: 'Debater A', sub: 'argues Postgres', kind: 'agent' },
       { id: 'b', x: 410, y: 350, label: 'Debater B', sub: 'argues DynamoDB', kind: 'agent' },
       { id: 'j', x: 700, y: 140, label: 'Judge', sub: 'different model', kind: 'judge' },

@@ -42,6 +42,7 @@
     host.classList.add('dg');
     const W = d.w || 800, H = d.h || 420;
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.title || 'Pattern diagram', class: 'dg-svg' }, host);
+    svg.style.setProperty('--dw', W * 1.05 + 'px'); // one scale for every diagram -> identical text size
     const uid = 'm' + Math.random().toString(36).slice(2, 8);
     const defs = el('defs', {}, svg);
     const mk = (id, cls) => {
@@ -117,7 +118,7 @@
       const ns = Object.values(nodes);
       ns.forEach(n => {
         const avail = n.w - 40 - 10;
-        [[n.labEl, 13.5, 9.5], [n.subEl, 10.5, 8]].forEach(([t, base, min]) => {
+        [[n.labEl, 13.5, 10.5], [n.subEl, 11, 9]].forEach(([t, base, min]) => {
           if (!t) return;
           t.style.fontSize = base + 'px'; t.removeAttribute('textLength'); t.removeAttribute('lengthAdjust');
           const w = bbox(t).width;

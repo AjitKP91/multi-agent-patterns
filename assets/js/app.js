@@ -124,7 +124,7 @@
     }).join('');
     const refCount = PATTERNS.reduce((n, p) => n + p.seenIn.length + (p.evaluation ? p.evaluation.refs.length : 0), 0);
     return `
-      <section class="hero"><canvas id="heroCanvas"></canvas>
+      <section class="hero">
         <div class="hero-inner">
           <span class="eyebrow"><span class="dot"></span> A free, visual field guide for beginners</span>
           <h1><span class="grad">Multi-Agent System</span><br/>Patterns</h1><p class="tagline">Many minds. One goal.</p>
@@ -201,7 +201,7 @@
       ${secNav(`#/p/${p.id}`, sections)}
 
       <section class="block" id="s-how"><div class="block-title reveal"><span class="ico">🎬</span><h2>How it works<small>Press play, or click any step to jump to it</small></h2></div>
-        <div class="diagram-card reveal"><div class="swipe-hint">↔ Swipe the diagram sideways to see all of it</div><div id="dg"></div>
+        <div class="diagram-card reveal" id="dgCard"><div class="dg-tools"><span class="swipe-hint">↔ Swipe sideways to see all of it</span><button class="fs-btn" type="button" aria-label="Open the diagram full screen">⤢ Full screen</button></div><div id="dg"></div>
           <div class="player"><button class="play" id="pPlay" aria-label="Play or pause">❚❚</button><button id="pPrev" aria-label="Previous step">‹</button><button id="pNext" aria-label="Next step">›</button>
             <div class="cap" id="pCap"></div><div class="dots" id="pDots"></div></div>
           <div class="legend"><span>● moving dots = messages / data</span><span>— solid = main flow</span><span>- - dashed = optional / background</span></div></div>
@@ -245,6 +245,7 @@
   function wirePattern(p) {
     const ctrl = window.APDiagram.render($('#dg'), p.diagram, { title: p.name + ' diagram' });
     activeDiagrams.push(ctrl);
+    wireFullscreenButton($('#dgCard'), ctrl, p.diagram, p.steps, p.name, famOf(p.family).color);
     const cap = $('#pCap'), dots = $('#pDots'), steps = $$('.step');
     dots.innerHTML = p.steps.map((_, k) => `<i data-k="${k + 1}"></i>`).join('');
     const playBtn = $('#pPlay');
@@ -266,6 +267,70 @@
     wireSecNav();
   }
   function confettiBurst() { confetti(40); }
+
+  /* ---- full-screen, landscape diagram viewer (small screens) ---- */
+  function openFullscreen({ diagram, steps, title, fam, start, onClose }) {
+    const ov = document.createElement('div');
+    ov.className = 'fs-overlay';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', title + ' — full-screen diagram');
+    if (fam) ov.style.setProperty('--fam', fam);
+    ov.innerHTML = `<div class="fs-inner">
+      <header class="fs-head"><b>${esc(title)}</b><button class="fs-close" type="button" aria-label="Close full screen">✕ Close</button></header>
+      <div class="fs-stage"><div class="fs-dg"></div></div>
+      <div class="player fs-player"><button class="play" aria-label="Play or pause">❚❚</button><button class="prev" aria-label="Previous step">‹</button><button class="next" aria-label="Next step">›</button>
+        <div class="cap"></div><div class="dots">${steps.map((_, k) => `<i data-k="${k + 1}"></i>`).join('')}</div></div>
+    </div>`;
+    document.body.appendChild(ov);
+    const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    const ctrl = window.APDiagram.render($('.fs-dg', ov), diagram, { title });
+    const cap = $('.cap', ov), playBtn = $('.play', ov);
+    ctrl.onStep(cur => {
+      cap.innerHTML = `<span><b style="color:var(--fam-ink)">Step ${cur}/${steps.length}</b> — ${esc(steps[cur - 1] || '')}</span>`;
+      $$('.dots i', ov).forEach(d => d.classList.toggle('on', +d.dataset.k === cur));
+    });
+    if (start) ctrl.go(start);
+    if (!ctrl.playing) playBtn.textContent = '▶';
+    const stop = () => { ctrl.pause(); playBtn.textContent = '▶'; };
+    playBtn.onclick = () => { playBtn.textContent = ctrl.toggle() ? '❚❚' : '▶'; };
+    $('.next', ov).onclick = () => { stop(); ctrl.next(); };
+    $('.prev', ov).onclick = () => { stop(); ctrl.prev(); };
+    $('.dots', ov).onclick = e => { const d = e.target.closest('i'); if (d) { stop(); ctrl.go(+d.dataset.k); } };
+    // landscape: real orientation lock where the browser allows it, otherwise rotate the viewer with CSS
+    const fit = () => ov.classList.toggle('rotated', innerHeight > innerWidth);
+    let wentFull = false;
+    const req = ov.requestFullscreen || ov.webkitRequestFullscreen;
+    if (req) {
+      Promise.resolve(req.call(ov)).then(() => {
+        wentFull = true;
+        if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape');
+      }).catch(() => {}).finally(fit);
+    }
+    fit();
+    addEventListener('resize', fit); addEventListener('orientationchange', fit);
+    let closed = false;
+    const close = () => {
+      if (closed) return; closed = true;
+      removeEventListener('resize', fit); removeEventListener('orientationchange', fit);
+      document.removeEventListener('keydown', onKey); document.removeEventListener('fullscreenchange', onFs);
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (_) {}
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      const step = ctrl.step; ctrl.destroy(); ov.remove();
+      document.body.style.overflow = prevOverflow;
+      onClose && onClose(step);
+    };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    const onFs = () => { if (wentFull && !document.fullscreenElement) close(); };
+    document.addEventListener('keydown', onKey); document.addEventListener('fullscreenchange', onFs);
+    $('.fs-close', ov).onclick = close;
+    setTimeout(() => $('.fs-close', ov).focus(), 50);
+  }
+  function wireFullscreenButton(card, ctrl, diagram, steps, title, fam) {
+    const btn = $('.fs-btn', card); if (!btn) return;
+    btn.onclick = () => {
+      const wasPlaying = ctrl.playing; ctrl.pause();
+      openFullscreen({ diagram, steps, title, fam, start: ctrl.step, onClose: s => { ctrl.go(s); if (wasPlaying) ctrl.play(); } });
+    };
+  }
 
   /* Scroll so a section's heading sits just below the sticky top bar + section bar. */
   function jumpTo(el, smooth = true) {
@@ -345,9 +410,10 @@
     $$('.diagram-slot').forEach(slot => {
       const d = window.AP_CHAPTER_DIAGRAMS[slot.dataset.diagram];
       const steps = (slot.dataset.steps || '').split('|');
-      slot.innerHTML = `<div class="diagram-card" style="--fam:var(--accent-2)"><div class="swipe-hint">↔ Swipe the diagram sideways to see all of it</div><div class="dgc"></div><div class="player"><button class="play">❚❚</button><div class="cap"></div><div class="dots">${steps.map((_, k) => `<i data-k="${k + 1}"></i>`).join('')}</div></div></div>`;
+      slot.innerHTML = `<div class="diagram-card" style="--fam:var(--accent-2)"><div class="dg-tools"><span class="swipe-hint">↔ Swipe sideways to see all of it</span><button class="fs-btn" type="button" aria-label="Open the diagram full screen">⤢ Full screen</button></div><div class="dgc"></div><div class="player"><button class="play">❚❚</button><div class="cap"></div><div class="dots">${steps.map((_, k) => `<i data-k="${k + 1}"></i>`).join('')}</div></div></div>`;
       const ctrl = window.APDiagram.render($('.dgc', slot), d, {});
       activeDiagrams.push(ctrl);
+      wireFullscreenButton(slot, ctrl, d, steps, 'Diagram', null);
       const cap = $('.cap', slot), btn = $('.play', slot);
       if (!ctrl.playing) btn.textContent = '▶';
       ctrl.onStep(cur => { cap.innerHTML = `<span><b style="color:var(--accent-2)">Step ${cur}</b> — ${esc(steps[cur - 1] || '')}</span>`; $$('.dots i', slot).forEach(x => x.classList.toggle('on', +x.dataset.k === cur)); });
@@ -428,7 +494,7 @@
     cleanup.push(() => clearTimeout(timer));
   }
   function heroCanvas() {
-    const cv = $('#heroCanvas'); if (!cv) return;
+    const cv = $('#bgCanvas'); if (!cv) return;
     const ctx = cv.getContext('2d');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let W, H, dpr, nodes = [], pulses = [], raf, mouse = { x: -999, y: -999 };
@@ -471,7 +537,7 @@
     size(); frame();
     const onR = () => size(), onM = e => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; };
     addEventListener('resize', onR); addEventListener('pointermove', onM);
-    cleanup.push(() => { cancelAnimationFrame(raf); removeEventListener('resize', onR); removeEventListener('pointermove', onM); });
+    document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) frame(); });
   }
 
   /* ---------------- search palette ---------------- */
@@ -537,13 +603,14 @@
     const sParam = new URLSearchParams(query || '').get('s');
     const parts = path.split('/').filter(Boolean);
     let html, after = () => {}, title = '', active = '/' + (parts[0] || '');
-    if (!parts.length) { html = pageHome(); after = () => { heroCanvas(); counters(); typed(); }; }
+    if (!parts.length) { html = pageHome(); after = () => { counters(); typed(); }; }
     else if (parts[0] === 'patterns') { const fam = +parts[1] || 0; html = pagePatterns(fam); after = () => wirePatterns(fam); title = 'All patterns'; }
     else if (parts[0] === 'p' && byId[parts[1]]) { const p = byId[parts[1]]; html = pagePattern(p); after = () => wirePattern(p); title = `#${p.n} ${p.name}`; }
     else if (window.AP_CHAPTERS[parts[0]]) { html = pageChapter(parts[0]); after = () => wireChapter(parts[0]); title = window.AP_CHAPTERS[parts[0]].title; }
     else if (parts[0] === 'glossary') { html = pageGlossary(); title = 'Glossary'; }
     else { html = `<div class="page"><div class="chapter-head"><span class="kicker">404</span><h1>This agent got lost.</h1><p>That page doesn't exist. <a href="#/">Go home</a> or <a href="#/patterns">browse the patterns</a>.</p></div></div>`; }
     app.innerHTML = html;
+    document.body.classList.toggle('is-home', !parts.length);
     document.title = title ? title + ' — Multi-Agent System Patterns' : 'Multi-Agent System Patterns — The Beginner\'s Field Guide';
     setActiveNav(active, parts[0] === 'p' ? parts[1] : null);
     after(); reveals();
@@ -551,7 +618,7 @@
     else { const h = document.documentElement; h.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); h.style.scrollBehavior = ''; }
   }
   if (!PATTERNS.length) console.warn('No pattern data loaded.');
-  buildSidebar(); updateXP();
+  buildSidebar(); updateXP(); heroCanvas();
   addEventListener('hashchange', route);
   route();
 })();
